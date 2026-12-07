@@ -4,7 +4,7 @@ import { Voettekst } from "../dekkingskaart/ui";
 
 /* In gewone taal, en alleen wat echt zo is. Verandert er iets aan wat de site doet of
    waar die staat, pas dit dan mee aan. Bewaartermijnen: besloten door Iris op 7 dec.
-   [TK] = nog niet bekend; zo mag de pagina niet naar main. */
+   Inlogmail: via Supabase tot er een eigen SMTP-provider is; pas dan deze zin aan. */
 
 function Blok({ titel, children }: { titel: string; children: ReactNode }) {
   return (
@@ -45,7 +45,7 @@ export function Privacy() {
         </Blok>
 
         <Blok titel="Waar het staat">
-          <p>In een database van Supabase, in Frankfurt. Supabase is een Amerikaans bedrijf. De site zelf draait bij Vercel, ook een Amerikaans bedrijf. Vercel krijgt de schoolgegevens niet: die gaan van je browser rechtstreeks naar Frankfurt. De inlogmail gaat via [TK: mailprovider].</p>
+          <p>In een database van Supabase, in Frankfurt. Supabase is een Amerikaans bedrijf. De site zelf draait bij Vercel, ook een Amerikaans bedrijf. Vercel krijgt de schoolgegevens niet: die gaan van je browser rechtstreeks naar Frankfurt. De inlogmail gaat via Supabase.</p>
         </Blok>
 
         <Blok titel="Hoe lang">
