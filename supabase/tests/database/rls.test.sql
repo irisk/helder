@@ -59,7 +59,7 @@ select is(
   'activiteiten:DELETE, activiteiten:INSERT, activiteiten:SELECT, activiteiten:UPDATE, besturen:SELECT, '
   'bevestigingen:INSERT, bevestigingen:SELECT, leden:DELETE, leden:INSERT, leden:SELECT, leden:UPDATE, '
   'methode_antwoorden:DELETE, methode_antwoorden:INSERT, methode_antwoorden:SELECT, methode_antwoorden:UPDATE, '
-  'scholen:SELECT, wijzigingen:SELECT',
+  'scholen:SELECT, uitnodigingen:DELETE, uitnodigingen:INSERT, uitnodigingen:SELECT, wijzigingen:SELECT',
   'ingelogd heeft precies de bedoelde rechten, niets meer');
 
 -- ---------- 2. anoniem ziet niets ----------

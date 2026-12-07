@@ -336,6 +336,14 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+    // Helder: alleen e-mailadressen met een open uitnodiging krijgen een account (migratie 20261207150000).
+    // Op het gehoste project zet je dit aan in het dashboard: Authentication > Hooks.
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/privaat/voor_nieuwe_gebruiker"
+      }
+    },
     // "hook": {
     //   "before_user_created": {
     //     "enabled": true,
