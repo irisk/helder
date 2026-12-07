@@ -4,7 +4,8 @@ import { Voettekst } from "../dekkingskaart/ui";
 
 /* In gewone taal, en alleen wat echt zo is. Verandert er iets aan wat de site doet of
    waar die staat, pas dit dan mee aan. Bewaartermijnen: besloten door Iris op 7 dec.
-   Inlogmail: via Supabase tot er een eigen SMTP-provider is; pas dan deze zin aan. */
+   Inlogmail: via Supabase tot er een eigen SMTP-provider is (waarschijnlijk Cirrux); pas dan deze zin aan.
+   Mail aan Iris: Cirrux, met Greenhost als reserve-MX. Verandert de DNS, pas dit dan mee aan. */
 
 function Blok({ titel, children }: { titel: string; children: ReactNode }) {
   return (
@@ -59,7 +60,7 @@ export function Privacy() {
 
         <Blok titel="Wat er gebeurt als je de site bezoekt">
           <p><span className="font-semibold">Hosting.</span> De site draait bij Vercel, een Amerikaans bedrijf. Om een pagina te kunnen tonen, krijgt Vercel technische gegevens zoals je IP-adres. Ik gebruik die zelf niet.</p>
-          <p><span className="font-semibold">Mail.</span> Als je me mailt, heb ik je naam, adres en wat je schrijft. Mijn mail loopt via Greenhost, een Nederlands bedrijf. Ik gebruik dit alleen om met je in gesprek te gaan.</p>
+          <p><span className="font-semibold">Mail.</span> Als je me mailt, heb ik je naam, adres en wat je schrijft. Mijn mail loopt via Cirrux, een Nederlands bedrijf met servers in Frankfurt. Is Cirrux even niet bereikbaar, dan komt mail binnen bij Greenhost, ook een Nederlands bedrijf. Ik gebruik dit alleen om met je in gesprek te gaan.</p>
           <p>De lettertypes staan op deze site zelf, dus je browser maakt daarvoor geen verbinding met Google.</p>
         </Blok>
 
