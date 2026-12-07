@@ -1,6 +1,7 @@
 -- /privacy belooft dat inloggegevens na drie maanden weg zijn. Deze test houdt dat eerlijk.
 begin;
 create extension if not exists pgtap with schema extensions;
+set local role postgres;
 set local search_path = public, extensions;
 select plan(7);
 
