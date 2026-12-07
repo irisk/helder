@@ -24,13 +24,13 @@ export function Bevestig() {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
     setBezig(false);
     if (error) setMislukt(true);
-    else navigate("/inloggen", { replace: true });
+    else navigate("/school", { replace: true });
   };
 
   if (sessie && !mislukt) {
     return (
       <InlogKader titel="Je bent al ingelogd">
-        <button onClick={() => navigate("/inloggen", { replace: true })} className={knopKlas("hoofd")}>Verder</button>
+        <button onClick={() => navigate("/school", { replace: true })} className={knopKlas("hoofd")}>Verder</button>
       </InlogKader>
     );
   }

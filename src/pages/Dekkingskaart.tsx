@@ -7,7 +7,7 @@ import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { Opzet } from "../dekkingskaart/Opzet";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
 import { schoolMetId } from "../dekkingskaart/scholen";
-import { Keuze } from "../dekkingskaart/ui";
+import { Keuze, TabKnop } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen, SchoolConfig } from "../dekkingskaart/types";
 
@@ -141,10 +141,7 @@ function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) 
         {scherm !== "opzet" && (
           <nav className="flex flex-wrap gap-1" aria-label="Hoofdmenu">
             {tabs.map(([k, l]) => (
-              <button key={k} onClick={() => setScherm(k)} aria-current={scherm === k ? "page" : undefined}
-                className={`rounded-full px-3.5 py-1.5 transition ${scherm === k ? "bg-action-soft font-bold text-action" : "text-ink hover:text-action"}`}>
-                {l}
-              </button>
+              <TabKnop key={k} aan={scherm === k} onClick={() => setScherm(k)}>{l}</TabKnop>
             ))}
           </nav>
         )}

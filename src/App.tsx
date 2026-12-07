@@ -8,6 +8,7 @@ import { Lagen } from "./pages/Lagen";
 import { Over } from "./pages/Over";
 import { Privacy } from "./pages/Privacy";
 import { Product } from "./pages/Product";
+import { School } from "./pages/School";
 
 // SPA routing keeps no scroll position of its own; reset on navigation.
 function ScrollToTop() {
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/inloggen" element={<Inloggen />} />
         <Route path="/inloggen/bevestig" element={<Bevestig />} />
+        <Route path="/school/:schoolId?" element={<School />} />
         <Route path="*" element={<Over />} />
       </Routes>
     </SessieProvider>

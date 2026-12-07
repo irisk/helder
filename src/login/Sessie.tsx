@@ -15,10 +15,11 @@ export type Lidmaatschap = {
 };
 
 type SessieStaat = {
-  klaar: boolean; // false zolang we nog niet weten of iemand is ingelogd
+  klaar: boolean; // false zolang we nog niet weten wie er is ingelogd en bij welke scholen
   sessie: Session | null;
   lidmaatschappen: Lidmaatschap[];
   uitloggen: () => Promise<void>;
+  herlaad: () => Promise<void>; // na een wijziging in je eigen lidmaatschap
 };
 
 const Ctx = createContext<SessieStaat | null>(null);
@@ -40,6 +41,7 @@ export function SessieProvider({ children }: { children: ReactNode }) {
   const [klaar, setKlaar] = useState(!supabase);
   const [sessie, setSessie] = useState<Session | null>(null);
   const [lidmaatschappen, setLidmaatschappen] = useState<Lidmaatschap[]>([]);
+  const [geladenVoor, setGeladenVoor] = useState<string | null>(null); // voor welke gebruiker de lidmaatschappen er zijn
 
   useEffect(() => {
     if (!supabase) return;
@@ -58,7 +60,11 @@ export function SessieProvider({ children }: { children: ReactNode }) {
       return;
     }
     let actief = true;
-    haalLidmaatschappen(userId).then((l) => actief && setLidmaatschappen(l));
+    haalLidmaatschappen(userId).then((l) => {
+      if (!actief) return;
+      setLidmaatschappen(l);
+      setGeladenVoor(userId);
+    });
     return () => {
       actief = false;
     };
@@ -67,8 +73,12 @@ export function SessieProvider({ children }: { children: ReactNode }) {
   const uitloggen = async () => {
     await supabase?.auth.signOut();
   };
+  const herlaad = async () => {
+    if (userId) setLidmaatschappen(await haalLidmaatschappen(userId));
+  };
 
-  return <Ctx.Provider value={{ klaar, sessie, lidmaatschappen, uitloggen }}>{children}</Ctx.Provider>;
+  const helemaalKlaar = klaar && (!userId || geladenVoor === userId);
+  return <Ctx.Provider value={{ klaar: helemaalKlaar, sessie, lidmaatschappen, uitloggen, herlaad }}>{children}</Ctx.Provider>;
 }
 
 export function useSessie() {

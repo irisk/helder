@@ -1,0 +1,67 @@
+import { BURGERSCHAP_PO_LG, BURGERSCHAP_VO_LG, DG_PO, DG_VO } from "../dekkingskaart/kerndoelen";
+import type { Kolom, Leergebied } from "../dekkingskaart/types";
+
+/* De opzet van een echte school, zoals die in `scholen.config` staat (Frankfurt, niet in deze repo).
+   Alleen wat per school verschilt. De kerndoelen zelf zijn landelijk en openbaar: die staan in de
+   code, en de opzet verwijst ernaar met een sector en de ids van de leergebieden.
+
+   Voorbeeld:
+   { "sector": "vo", "jaarLabel": "leerjaar", "jaren": [1,2,3], "kolomLabel": "vak",
+     "leergebieden": ["dg"],
+     "kolommen": [{ "id": "ned", "naam": "Nederlands", "afk": "NED", "methodes": ["..."] }] } */
+
+export type SchoolOpzet = {
+  sector: "po" | "vo";
+  jaarLabel: "leerjaar" | "groep";
+  jaren: number[];
+  kolomLabel: string;
+  leergebieden: Leergebied[];
+  kolommen: Kolom[];
+};
+
+const LEERGEBIEDEN: Record<SchoolOpzet["sector"], Leergebied[]> = {
+  po: [DG_PO, BURGERSCHAP_PO_LG],
+  vo: [DG_VO, BURGERSCHAP_VO_LG],
+};
+
+const isTekst = (x: unknown): x is string => typeof x === "string" && x.length > 0;
+
+// Leest de config uit de database. Klopt de vorm niet, dan null: het scherm zegt dan dat de opzet nog niet klaar is.
+export function leesOpzet(config: unknown): SchoolOpzet | null {
+  if (!config || typeof config !== "object") return null;
+  const c = config as Record<string, unknown>;
+  if (c.sector !== "po" && c.sector !== "vo") return null;
+  if (c.jaarLabel !== "leerjaar" && c.jaarLabel !== "groep") return null;
+  if (!Array.isArray(c.jaren) || !c.jaren.every((j) => Number.isInteger(j))) return null;
+  if (!Array.isArray(c.kolommen) || c.kolommen.length === 0) return null;
+  const kolommen: Kolom[] = [];
+  for (const k of c.kolommen as Record<string, unknown>[]) {
+    if (!isTekst(k?.id) || !isTekst(k?.naam)) return null;
+    const methodes = Array.isArray(k.methodes) ? k.methodes.filter(isTekst) : [];
+    kolommen.push({ id: k.id, naam: k.naam, afk: isTekst(k.afk) ? k.afk : k.naam.slice(0, 4).toUpperCase(), methodes });
+  }
+  const ids = Array.isArray(c.leergebieden) ? c.leergebieden : ["dg"];
+  const leergebieden = LEERGEBIEDEN[c.sector].filter((l) => ids.includes(l.id));
+  if (leergebieden.length === 0) return null;
+  return {
+    sector: c.sector,
+    jaarLabel: c.jaarLabel,
+    jaren: c.jaren as number[],
+    kolomLabel: isTekst(c.kolomLabel) ? c.kolomLabel : c.sector === "po" ? "vakgebied" : "vak",
+    leergebieden,
+    kolommen,
+  };
+}
+
+// "Nederlands en Engels", "groep 5", "leerjaar 1 en 2"
+export const opsomming = (delen: string[]) =>
+  delen.length <= 1 ? (delen[0] ?? "") : `${delen.slice(0, -1).join(", ")} en ${delen[delen.length - 1]}`;
+
+export function plekTekst(opzet: SchoolOpzet, kolommen: string[], jaren: number[]) {
+  // In de volgorde van de opzet, niet in de volgorde waarin iemand ze aanklikte.
+  const bekend = opzet.kolommen.filter((k) => kolommen.includes(k.id)).map((k) => k.naam);
+  const onbekend = kolommen.filter((id) => !opzet.kolommen.some((k) => k.id === id));
+  const vakken = opsomming([...bekend, ...onbekend]);
+  const jaarDeel = jaren.length ? `${opzet.jaarLabel} ${opsomming([...jaren].sort((a, b) => a - b).map(String))}` : "";
+  return [vakken, jaarDeel].filter(Boolean).join(", ");
+}

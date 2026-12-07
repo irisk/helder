@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { knopKlas, Veld, Voettekst } from "../dekkingskaart/ui";
 import { supabase } from "../login/supabase";
 import { useSessie } from "../login/Sessie";
@@ -95,29 +95,6 @@ function CodeFormulier({ email, opnieuw }: { email: string; opnieuw: () => void 
   );
 }
 
-function Ingelogd() {
-  const { sessie, lidmaatschappen, uitloggen } = useSessie();
-  const rolTekst = (rol: string) => (rol === "coordinator" ? "coördinator" : "docent");
-  return (
-    <>
-      <p>Je bent ingelogd als <span className="font-semibold">{sessie?.user.email}</span>.</p>
-      {lidmaatschappen.length > 0 ? (
-        <ul className="divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-          {lidmaatschappen.map((l) => (
-            <li key={l.schoolId} className="px-4 py-3">
-              <div className="font-semibold">{l.school}</div>
-              <div className="text-klein text-ink-soft">{l.naam}, {rolTekst(l.rol)}</div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-ink-soft">Je staat nog bij geen enkele school. Vraag je coördinator om je toe te voegen.</p>
-      )}
-      <button onClick={uitloggen} className={knopKlas("tweede")}>Uitloggen</button>
-    </>
-  );
-}
-
 export function Inloggen() {
   const { klaar, sessie } = useSessie();
   const [verstuurdAan, setVerstuurdAan] = useState<string | null>(null);
@@ -134,7 +111,7 @@ export function Inloggen() {
     );
   }
   if (!klaar) return <InlogKader titel="Inloggen"><p className="text-ink-soft">Even kijken…</p></InlogKader>;
-  if (sessie) return <InlogKader titel="Je bent ingelogd"><Ingelogd /></InlogKader>;
+  if (sessie) return <Navigate to="/school" replace />;
 
   return (
     <InlogKader titel="Inloggen">

@@ -57,7 +57,7 @@ select is(
      from pg_tables t, unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p
      where t.schemaname = 'public' and has_table_privilege('authenticated', format('public.%I', t.tablename), p)),
   'activiteiten:DELETE, activiteiten:INSERT, activiteiten:SELECT, activiteiten:UPDATE, besturen:SELECT, '
-  'bevestigingen:INSERT, bevestigingen:SELECT, leden:DELETE, leden:INSERT, leden:SELECT, leden:UPDATE, '
+  'bevestigingen:INSERT, bevestigingen:SELECT, leden:DELETE, leden:SELECT, '
   'methode_antwoorden:DELETE, methode_antwoorden:INSERT, methode_antwoorden:SELECT, methode_antwoorden:UPDATE, '
   'scholen:SELECT, uitnodigingen:DELETE, uitnodigingen:INSERT, uitnodigingen:SELECT, wijzigingen:SELECT',
   'ingelogd heeft precies de bedoelde rechten, niets meer');
@@ -118,8 +118,8 @@ select throws_ok($$ update public.activiteiten set school_id = 'aaaaaaaa-0000-00
 
 -- ---------- 8. een coördinator beheert alleen de eigen school ----------
 select set_config('request.jwt.claims', '{"sub":"11111111-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select lives_ok($$ insert into public.leden (school_id, user_id, naam) values ('aaaaaaaa-0000-0000-0000-000000000001', '44444444-0000-0000-0000-000000000001', 'Nieuw') $$,
-  'coördinator A voegt een collega toe aan A');
+select throws_ok($$ insert into public.leden (school_id, user_id, naam) values ('aaaaaaaa-0000-0000-0000-000000000001', '44444444-0000-0000-0000-000000000001', 'Nieuw') $$,
+  '42501', null, 'ook een coördinator voegt niemand rechtstreeks toe: dat gaat via een uitnodiging');
 select throws_ok($$ insert into public.leden (school_id, user_id, naam, rol) values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000002', 'Coord A', 'coordinator') $$,
   '42501', null, 'coördinator A kan zichzelf niet aan B toevoegen');
 

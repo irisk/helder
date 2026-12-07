@@ -4,7 +4,8 @@ import { useSchool } from "./SchoolContext";
 import { versheid, watGeleden } from "./tijd";
 import type { Activiteit, Status } from "./types";
 
-/* De gedeelde bouwstenen van het design system.
+/* De gedeelde bouwstenen van het design system. Knoppen hier zijn type="button": in een
+   formulier verstuurt alleen de knop die daar expliciet type="submit" heeft.
    Schermen stellen hieruit samen, zodat ze niet uit elkaar kunnen lopen. */
 
 /* ---------- merken: bron en status, op vorm ---------- */
@@ -60,14 +61,24 @@ export const knopKlas = (soort: KnopSoort = "hoofd") => {
 };
 
 export function Knop({ children, onClick, soort = "hoofd" }: { children: ReactNode; onClick: () => void; soort?: KnopSoort }) {
-  return <button onClick={onClick} className={knopKlas(soort)}>{children}</button>;
+  return <button type="button" onClick={onClick} className={knopKlas(soort)}>{children}</button>;
 }
 
 // Eén geselecteerde stand voor filters, chips en antwoorden.
 export function Keuze({ children, aan, onClick, label, titel }: { children: ReactNode; aan: boolean; onClick: () => void; label?: string; titel?: string }) {
   return (
-    <button onClick={onClick} aria-pressed={aan} aria-label={label} title={titel}
+    <button type="button" onClick={onClick} aria-pressed={aan} aria-label={label} title={titel}
       className={`min-h-9 rounded-full border px-3.5 py-1 text-left transition ${aan ? "border-transparent bg-action-soft font-bold text-action" : "border-line-strong bg-surface text-ink hover:border-field"}`}>
+      {children}
+    </button>
+  );
+}
+
+// Een tab in een bovenbalk: de map (Kaart, Leerlijn, ...) en de schoolschermen (Welkom, Opzet, Collega's).
+export function TabKnop({ children, aan, onClick }: { children: ReactNode; aan: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-current={aan ? "page" : undefined}
+      className={`rounded-full px-3.5 py-1.5 transition ${aan ? "bg-action-soft font-bold text-action" : "text-ink hover:text-action"}`}>
       {children}
     </button>
   );
