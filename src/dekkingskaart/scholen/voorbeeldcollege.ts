@@ -1,4 +1,4 @@
-import { KERNDOELEN_VO } from "../kerndoelen";
+import { BURGERSCHAP_VO_LG, DG_VO } from "../kerndoelen";
 import { dagenTerug } from "../tijd";
 import type { MethodeKoppeling, SchoolConfig } from "../types";
 
@@ -13,7 +13,7 @@ export const voorbeeldcollege: SchoolConfig = {
   jaarLabel: "leerjaar",
   jaren: [1, 2, 3],
   kolomLabel: "vak",
-  kerndoelen: KERNDOELEN_VO,
+  leergebieden: [DG_VO, BURGERSCHAP_VO_LG],
   kolommen: [
     { id: "ned", naam: "Nederlands", afk: "NED", methodes: ["Taalmethode A", "Taalmethode B", "Geen / eigen materiaal"] },
     { id: "eng", naam: "Engels", afk: "ENG", methodes: ["Engelsmethode A", "Engelsmethode B", "Geen / eigen materiaal"] },
@@ -61,6 +61,14 @@ export const voorbeeldcollege: SchoolConfig = {
       toelichting: "Leerlingen zoeken zichzelf op en lopen daarna samen hun privacy-instellingen na." },
     { id: "a9", subdoelen: ["23B.3"], titel: "Praten over schermtijd", kolom: "mnt", jaar: 2, codes: ["23B"], bron: "docent", door: "Esra", docent: "Esra", op: dagenTerug(8), duur: "1 les + week bijhouden",
       toelichting: "Een week schermtijd bijhouden en daarna praten over hoe dat voelt." },
+    // Burgerschap, ook verzonnen. b4 raakt beide leergebieden en staat dus op beide kaarten.
+    { id: "b1", inLeerlijn: true, status: "gegeven", subdoelen: ["20A.2", "20A.3"], titel: "Verkiezing van de leerlingenraad", kolom: "mnt", jaar: 1, codes: ["20A"], bron: "docent", door: "Esra", docent: "Esra", op: dagenTerug(15), duur: "3 mentoruren",
+      toelichting: "Klassen stellen kandidaten op, houden een korte campagne en stemmen. Daarna bespreken ze wie zich vertegenwoordigd voelt." },
+    { id: "b2", subdoelen: ["19A.3"], titel: "Klassendebat: vrijheid van meningsuiting", kolom: "mm", jaar: 2, codes: ["19A"], bron: "docent", door: "Karim", docent: "Karim", op: dagenTerug(40), duur: "2 lessen",
+      toelichting: "Waar houdt een mening op en begint kwetsen? Leerlingen bereiden standpunten voor en wisselen halverwege van kant." },
+    { id: "b3", inLeerlijn: true, status: "gepland", subdoelen: ["19B.5"], titel: "Interview met iemand van een andere generatie", kolom: "ned", jaar: 2, codes: ["19B"], bron: "docent", door: "Aisha", docent: "Aisha", op: dagenTerug(60), duur: "4 lessen" },
+    { id: "b4", subdoelen: ["23C.2", "20B.2"], titel: "Wie bepaalt de regels voor sociale media?", kolom: "mm", jaar: 3, codes: ["23C", "20B"], bron: "docent", door: "Karim", docent: "Karim", op: dagenTerug(36), duur: "3 lessen",
+      toelichting: "Leerlingen zoeken uit wat de EU, het kabinet en de platforms zelf regelen, en wie daar druk op zet." },
   ],
   nagelopen: {
     ned: { door: "Joost", op: dagenTerug(3) },

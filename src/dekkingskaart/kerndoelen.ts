@@ -1,4 +1,4 @@
-import type { Kerndoel } from "./types";
+import type { Kerndoel, Leergebied } from "./types";
 
 /* De kerndoelen digitale geletterdheid uit de SLO-kerndoelenboeken 2025, tweede druk.
    Zelfde onderdelen, andere nummers: VO 21-23, PO 22-24.
@@ -40,3 +40,75 @@ export const KERNDOELEN_PO: Kerndoel[] = [
     { code: "24C", titel: "Digitale technologie, samenleving en wereld" },
   ]},
 ];
+
+const SLO_DG = "SLO-kerndoelenboek 2025, tweede druk";
+export const DG_VO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: KERNDOELEN_VO };
+export const DG_PO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: KERNDOELEN_PO };
+
+/* Burgerschap, uit dezelfde kerndoelenboeken (VO derde druk april 2026, PO juli 2026).
+   VO 18-20, PO 19-21: de nummers lopen door met digitale geletterdheid, dus de codes
+   botsen niet. Nog "definitieve conceptkerndoelen": verplicht per 1 augustus 2027, met
+   een overgangsperiode tot augustus 2031. Kerndoelnamen zijn de SLO-domeinen. Subdoelen
+   zijn de "Het gaat hierbij om"-regels; de korte namen zijn van ons. 18A is een
+   aanbodsdoel: het zegt wat de school doet, niet wat de leerling leert. */
+
+const s = (code: string, titel: string, volledig: string) => ({ code, titel, volledig });
+
+export const BURGERSCHAP_VO: Kerndoel[] = [
+  { nummer: 18, naam: "Democratische oefenplaats", onderdelen: [
+    { code: "18A", titel: "Sociale en maatschappelijke competenties", subdoelen: [
+      s("18A.1", "Basiswaarden en respectvolle omgang", "aanbieden van kennis en vaardigheden ten aanzien van basiswaarden van de democratische rechtsstaat en de diverse samenleving, gericht op respectvolle omgang"),
+      s("18A.2", "Sociale en kritische denkvaardigheden", "stimuleren van sociale vaardigheden en kritische denkvaardigheden"),
+      s("18A.3", "Respectvol communiceren, ook online", "stimuleren van respectvolle communicatie, offline en online"),
+      s("18A.4", "Sociale cohesie en actief burgerschap", "aanbieden van activiteiten die sociale cohesie en actief burgerschap stimuleren"),
+    ] },
+  ]},
+  { nummer: 19, naam: "Samenleven in een democratische rechtsstaat", onderdelen: [
+    { code: "19A", titel: "Basiswaarden van de democratische rechtsstaat", subdoelen: [
+      s("19A.1", "Vrijheid, gelijkwaardigheid, solidariteit", "beschrijven van de betekenis van basiswaarden van de democratische rechtsstaat: vrijheid, gelijkwaardigheid en solidariteit"),
+      s("19A.2", "Grondwet, rechten en verdragen", "inzicht tonen in hoe de Grondwet, kinder- en mensenrechten en internationale verdragen basiswaarden van de democratische rechtsstaat mogelijk maken en beschermen"),
+      s("19A.3", "Waarden die botsen", "redeneren over hoe basiswaarden van de democratische rechtsstaat en vrijheden, zoals vastgelegd in de Grondwet, met elkaar op gespannen voet kunnen staan"),
+      s("19A.4", "Dialoog en conflicten", "ervaringen opdoen met het voeren van dialogen, omgaan met conflicten, gelijkwaardige behandeling en ethische oordeelsvorming"),
+      s("19A.5", "Belang voor jezelf en de samenleving", "reflecteren op het belang van basiswaarden van de democratische rechtsstaat voor de samenleving en het eigen leven"),
+    ] },
+    { code: "19B", titel: "Diversiteit in de samenleving", subdoelen: [
+      s("19B.1", "Aspecten van diversiteit", "beschrijven van aspecten van diversiteit: godsdienst, levensovertuiging, politieke gezindheid, afkomst, geslacht, handicap en seksuele gerichtheid"),
+      s("19B.2", "Eigen identiteit", "reflecteren op de eigen identiteit in relatie tot aspecten van diversiteit"),
+      s("19B.3", "Stereotypering en discriminatie", "herkennen en benoemen van processen van stereotypering, discriminatie en uitsluiting"),
+      s("19B.4", "Gelijkwaardig behandelen", "beargumenteren van het belang dat mensen elkaar gelijkwaardig behandelen"),
+      s("19B.5", "Openstaan voor anderen", "reflecteren op ervaringen met openstaan voor perspectieven en ervaringen van anderen, overeenkomsten en verschillen benoemen, oordeel uitstellen, omgaan met mogelijkheden en gedrag van anderen"),
+    ] },
+  ]},
+  { nummer: 20, naam: "Democratische en maatschappelijke betrokkenheid", onderdelen: [
+    { code: "20A", titel: "Democratische betrokkenheid", subdoelen: [
+      s("20A.1", "Hoe de rechtsstaat werkt", "beschrijven van onderdelen van de democratische rechtsstaat: machtenscheiding, onafhankelijke rechtspraak en hoe de Grondwet individuen en groepen beschermt"),
+      s("20A.2", "Inspraak en besluitvorming", "inzicht tonen in processen van inspraak en besluitvorming en welke regels en afspraken daarbij van belang zijn"),
+      s("20A.3", "Standpunten en compromissen", "ervaringen opdoen met het uitwisselen van standpunten, compromissen sluiten en omgaan met meerderheids- en minderheidsstandpunten"),
+      s("20A.4", "Terugkijken op eigen inspraak", "reflecteren op eigen ervaringen met inspraak en besluitvorming en met het besluitvormingsproces"),
+      s("20A.5", "Democratie in je eigen leven", "inzicht tonen in de waarde van democratisch handelen in het eigen leven"),
+    ] },
+    { code: "20B", titel: "Maatschappelijke betrokkenheid", subdoelen: [
+      s("20B.1", "Rollen, rechten en plichten", "beschrijven hoe burgers met taken, rollen, rechten en plichten bijdragen aan de samenleving"),
+      s("20B.2", "Initiatieven en bewegingen", "onderzoeken van de rol en de impact van maatschappelijke initiatieven, bewegingen en organisaties en de middelen die zij aanwenden om bij te dragen aan de samenleving of veranderingen in de samenleving teweeg te brengen"),
+      s("20B.3", "Actuele en duurzaamheidsvraagstukken", "verkennen van actuele, maatschappelijke en duurzaamheidsvraagstukken"),
+      s("20B.4", "Zorgen voor anderen", "ervaringen opdoen met verantwoordelijkheid nemen voor en bijdragen aan het welzijn van anderen"),
+      s("20B.5", "Bijdragen vanuit eigen idealen", "reflecteren op mogelijkheden om vanuit eigen idealen of overtuigingen bij te dragen aan de samenleving, nu en in de toekomst"),
+    ] },
+  ]},
+];
+
+// PO zonder subdoelen, net als digitale geletterdheid PO hierboven.
+export const BURGERSCHAP_PO: Kerndoel[] = [
+  { nummer: 19, naam: "Democratische oefenplaats", onderdelen: [{ code: "19A", titel: "Sociale en maatschappelijke competenties" }] },
+  { nummer: 20, naam: "Samenleven in een democratische rechtsstaat", onderdelen: [
+    { code: "20A", titel: "Basiswaarden van de democratische rechtsstaat" },
+    { code: "20B", titel: "Diversiteit in de samenleving" },
+  ]},
+  { nummer: 21, naam: "Democratische en maatschappelijke betrokkenheid", onderdelen: [
+    { code: "21A", titel: "Democratische betrokkenheid" },
+    { code: "21B", titel: "Maatschappelijke betrokkenheid" },
+  ]},
+];
+
+export const BURGERSCHAP_VO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek VO, derde druk april 2026 (concept)", kerndoelen: BURGERSCHAP_VO };
+export const BURGERSCHAP_PO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek PO, juli 2026 (concept)", kerndoelen: BURGERSCHAP_PO };

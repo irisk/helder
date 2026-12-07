@@ -20,10 +20,12 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, kolomId
   onOpslaan: (v: ActiviteitVelden) => void;
   onAnnuleer?: () => void;
 }) {
-  const { school, onderdelen } = useSchool();
+  const { school, onderdelen: hier, alleOnderdelen } = useSchool();
   const [titel, setTitel] = useState(begin?.titel ?? "");
   const [jaar, setJaar] = useState<number | null>(begin?.jaar ?? null);
   const [codes, setCodes] = useState<string[]>(begin?.codes ?? []);
+  // Het gekozen leergebied, plus wat deze les al raakt in een ander leergebied: dat mag niet onzichtbaar wegvallen.
+  const onderdelen = [...hier, ...alleOnderdelen.filter((o) => !hier.includes(o) && (begin?.codes ?? []).includes(o.code))];
   const [subdoelen, setSubdoelen] = useState<string[]>(begin?.subdoelen ?? []);
   const [uitleg, setUitleg] = useState(begin?.toelichting ?? "");
   const [inLeerlijn, setInLeerlijn] = useState(begin?.inLeerlijn ?? false);

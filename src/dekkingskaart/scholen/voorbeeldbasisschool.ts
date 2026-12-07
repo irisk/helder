@@ -1,4 +1,4 @@
-import { KERNDOELEN_PO } from "../kerndoelen";
+import { BURGERSCHAP_PO_LG, DG_PO } from "../kerndoelen";
 import { dagenTerug } from "../tijd";
 import type { SchoolConfig } from "../types";
 
@@ -12,7 +12,7 @@ export const voorbeeldbasisschool: SchoolConfig = {
   jaarLabel: "groep",
   jaren: [1, 2, 3, 4, 5, 6, 7, 8],
   kolomLabel: "vakgebied",
-  kerndoelen: KERNDOELEN_PO,
+  leergebieden: [DG_PO, BURGERSCHAP_PO_LG],
   kolommen: [
     { id: "taal", naam: "Taal", afk: "TAAL", methodes: ["Taalmethode C", "Geen / eigen materiaal"] },
     { id: "rek", naam: "Rekenen", afk: "REK", methodes: ["Rekenmethode C", "Geen / eigen materiaal"] },

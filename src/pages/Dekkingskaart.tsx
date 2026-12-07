@@ -7,6 +7,7 @@ import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { Opzet } from "../dekkingskaart/Opzet";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
 import { schoolMetId } from "../dekkingskaart/scholen";
+import { Keuze } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen, SchoolConfig } from "../dekkingskaart/types";
 
@@ -44,13 +45,16 @@ export function Dekkingskaart() {
 }
 
 function App({ school }: { school: SchoolConfig }) {
-  const { titelVan, kolomVan } = useSchool();
+  const { titelVan, kolomVan, leergebied, onderdelen } = useSchool();
   const [scherm, setScherm] = useState<Scherm>("opzet");
   const [methode, setMethode] = useState<Record<string, string>>(
     () => Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]]))
   );
   const [activiteiten, setActiviteiten] = useState<Activiteit[]>(school.activiteiten);
-  const [nagelopen, setNagelopen] = useState<Record<string, Nagelopen>>(school.nagelopen ?? {});
+  // Bevestigd geldt per leergebied: "hier gebeurt niets" voor digitale geletterdheid zegt niets over burgerschap.
+  // De seed in de config hoort bij het eerste leergebied.
+  const [nagelopenPer, setNagelopenPer] = useState<Record<string, Record<string, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopen ?? {} });
+  const nagelopen = nagelopenPer[leergebied.id] ?? {};
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
   const [naam, setNaam] = useState(""); // wie er nu aan het invoeren is
   const [docentKolom, setDocentKolom] = useState(school.kolommen[0].id);
@@ -71,12 +75,14 @@ function App({ school }: { school: SchoolConfig }) {
         };
       });
     });
-    return [...uitMethode, ...activiteiten];
-  }, [school, methode, activiteiten, antwoorden, titelVan]);
+    // Alleen wat het gekozen leergebied raakt; een les die twee leergebieden raakt staat op beide kaarten.
+    const hier = new Set(onderdelen.map((o) => o.code));
+    return [...uitMethode, ...activiteiten].filter((a) => a.codes.some((c) => hier.has(c)));
+  }, [school, methode, activiteiten, antwoorden, titelVan, onderdelen]);
 
   const perKolom = (k: string) => alles.filter((a) => a.kolom === k);
   const laatstBijgewerkt = (k: string): string | null => {
-    const eigen = activiteiten.filter((a) => a.kolom === k).map((a) => a.op).sort();
+    const eigen = alles.filter((a) => a.kolom === k && a.bron === "docent").map((a) => a.op).sort();
     return eigen.length ? eigen[eigen.length - 1] : null;
   };
 
@@ -86,7 +92,7 @@ function App({ school }: { school: SchoolConfig }) {
   };
   const klaar = (door: string) => {
     setNaam(door);
-    setNagelopen((l) => ({ ...l, [docentKolom]: { door, op: vandaagISO() } }));
+    setNagelopenPer((p) => ({ ...p, [leergebied.id]: { ...(p[leergebied.id] ?? {}), [docentKolom]: { door, op: vandaagISO() } } }));
     setScherm("kaart");
   };
 
@@ -126,7 +132,7 @@ function App({ school }: { school: SchoolConfig }) {
 }
 
 function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) => void }) {
-  const { school } = useSchool();
+  const { school, leergebied, setLeergebied } = useSchool();
   const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", "Mijn vak"]] as const;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
@@ -141,6 +147,11 @@ function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) 
               </button>
             ))}
           </nav>
+        )}
+        {scherm !== "opzet" && school.leergebieden.length > 1 && (
+          <div role="group" aria-label="Leergebied" className="flex flex-wrap gap-2">
+            {school.leergebieden.map((l) => <Keuze key={l.id} aan={leergebied.id === l.id} onClick={() => setLeergebied(l.id)}>{l.naam}</Keuze>)}
+          </div>
         )}
         <div className="ml-auto hidden items-center gap-4 sm:flex">
           <a href="/product" className="text-action hover:text-action-deep">Over dit product</a>

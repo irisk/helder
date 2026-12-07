@@ -15,7 +15,7 @@ export function Leerlijn({ alles, naam, voegToe, bewerk }: {
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
 }) {
-  const { school, onderdelen, jaarTekst } = useSchool();
+  const { school, leergebied, onderdelen, jaarTekst } = useSchool();
   const [open, setOpen] = useState<Open | null>(null);
   const [kolom, setKolom] = useState(school.kolommen[0].id);
   const lijn = alles.filter((a) => a.inLeerlijn && a.antwoord?.waarde !== "nee");
@@ -27,7 +27,7 @@ export function Leerlijn({ alles, naam, voegToe, bewerk }: {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-titel">Leerlijn</h1>
-          <p className="mt-0.5 text-ink-soft">Wat jullie hebben afgesproken, per onderdeel en per {school.jaarLabel}.</p>
+          <p className="mt-0.5 text-ink-soft">{school.leergebieden.length > 1 && <>{leergebied.naam}. </>}Wat jullie hebben afgesproken, per onderdeel en per {school.jaarLabel}.</p>
         </div>
         <Knop onClick={() => setOpen({ jaar: null })}>Les toevoegen</Knop>
       </div>

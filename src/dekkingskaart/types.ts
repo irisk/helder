@@ -6,6 +6,11 @@ export type Subdoel = { code: string; titel: string; volledig: string };
 export type Onderdeel = { code: string; titel: string; subdoelen?: Subdoel[] };
 export type Kerndoel = { nummer: number; naam: string; lens?: string; onderdelen: Onderdeel[] };
 
+// De laag boven de kerndoelen: digitale geletterdheid, burgerschap, ... Een school kan er
+// meer dan één hebben. De vakken blijven hetzelfde; alleen de doelen-as wisselt.
+// Codes moeten over alle leergebieden van een school uniek zijn.
+export type Leergebied = { id: string; naam: string; bron: string; kerndoelen: Kerndoel[] };
+
 // Een kolom op de kaart. Meestal een vak, maar een breekweek werkt net zo.
 export type Kolom = { id: string; naam: string; afk: string; methodes: string[] };
 
@@ -30,7 +35,7 @@ export type SchoolConfig = {
   jaarLabel: "leerjaar" | "groep";
   jaren: number[];
   kolomLabel: string; // "vak", "vakgebied"
-  kerndoelen: Kerndoel[];
+  leergebieden: Leergebied[];
   kolommen: Kolom[];
   methodeDekking: Record<string, MethodeKoppeling[]>;
   docenten: Docent[];
