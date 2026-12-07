@@ -1,5 +1,5 @@
 import { BURGERSCHAP_PO_LG, BURGERSCHAP_VO_LG, DG_PO, DG_VO } from "../dekkingskaart/kerndoelen";
-import type { Kolom, Leergebied } from "../dekkingskaart/types";
+import type { Docent, Kolom, Leergebied, MethodeKoppeling, SchoolConfig } from "../dekkingskaart/types";
 
 /* De opzet van een echte school, zoals die in `scholen.config` staat (Frankfurt, niet in deze repo).
    Alleen wat per school verschilt. De kerndoelen zelf zijn landelijk en openbaar: die staan in de
@@ -17,7 +17,22 @@ export type SchoolOpzet = {
   kolomLabel: string;
   leergebieden: Leergebied[];
   kolommen: Kolom[];
+  // Optioneel: wat een methode volgens een bron raakt. Alleen als de school of Iris die lijst heeft;
+  // geen uitgever publiceert dit. Zonder lijst toont "Mijn vak" alleen eigen lessen.
+  methodeDekking: Record<string, MethodeKoppeling[]>;
 };
+
+function leesDekking(x: unknown): Record<string, MethodeKoppeling[]> {
+  if (!x || typeof x !== "object") return {};
+  const uit: Record<string, MethodeKoppeling[]> = {};
+  for (const [methode, lijst] of Object.entries(x as Record<string, unknown>)) {
+    if (!Array.isArray(lijst)) continue;
+    uit[methode] = lijst
+      .filter((d): d is Record<string, unknown> => !!d && typeof d === "object" && isTekst(d.code) && isTekst(d.bron))
+      .map((d) => ({ code: d.code as string, bron: d.bron as string, jaar: Number.isInteger(d.jaar) ? (d.jaar as number) : null, titel: isTekst(d.titel) ? d.titel : undefined }));
+  }
+  return uit;
+}
 
 const LEERGEBIEDEN: Record<SchoolOpzet["sector"], Leergebied[]> = {
   po: [DG_PO, BURGERSCHAP_PO_LG],
@@ -50,6 +65,18 @@ export function leesOpzet(config: unknown): SchoolOpzet | null {
     kolomLabel: isTekst(c.kolomLabel) ? c.kolomLabel : c.sector === "po" ? "vakgebied" : "vak",
     leergebieden,
     kolommen,
+    methodeDekking: leesDekking(c.methodeDekking),
+  };
+}
+
+// De opzet uit de database als SchoolConfig, zodat de schermen van de dekkingskaart er gewoon op draaien.
+// Geen seed-lessen: die komen uit de database.
+export function naarSchoolConfig(id: string, naam: string, opzet: SchoolOpzet, docenten: Docent[]): SchoolConfig {
+  return {
+    id, naam,
+    jaarLabel: opzet.jaarLabel, jaren: opzet.jaren, kolomLabel: opzet.kolomLabel,
+    leergebieden: opzet.leergebieden, kolommen: opzet.kolommen,
+    methodeDekking: opzet.methodeDekking, docenten, activiteiten: [],
   };
 }
 

@@ -8,13 +8,14 @@ import { Keuze, Knop, Veld } from "./ui";
    voelen als een briefje schrijven. Er is bewust geen standaardjaar: een stilzwijgend
    "leerjaar 1" levert foute data op die niemand ziet. */
 
-export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, kolomId, toonCodes, onOpslaan, onAnnuleer }: {
+export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVast = false, kolomId, toonCodes, onOpslaan, onAnnuleer }: {
   kop: string;
   boven?: ReactNode; // extra veld direct onder de kop
 
   begin?: Partial<ActiviteitVelden>;
   bewerken?: boolean;
   naam: string;
+  naamVast?: boolean; // ingelogd: de naam komt uit de login, er is geen veld voor
   kolomId: string;
   toonCodes: boolean; // docenten kiezen op titel; de code is geen invoer
   onOpslaan: (v: ActiviteitVelden) => void;
@@ -80,8 +81,12 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, kolomId
           ))}
         </div>
       </div>
-      <Veld label="Ingevuld door" value={door} onChange={setDoor} list={`namen-${kolomId}`} placeholder="Je naam" />
-      <datalist id={`namen-${kolomId}`}>{namen.map((n) => <option key={n} value={n} />)}</datalist>
+      {!naamVast && (
+        <>
+          <Veld label="Ingevuld door" value={door} onChange={setDoor} list={`namen-${kolomId}`} placeholder="Je naam" />
+          <datalist id={`namen-${kolomId}`}>{namen.map((n) => <option key={n} value={n} />)}</datalist>
+        </>
+      )}
 
       {meer ? (
         <div className="space-y-3.5">

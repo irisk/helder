@@ -34,3 +34,16 @@ export function Welkom({ school, onVerder }: { school: string; onVerder: () => v
     </main>
   );
 }
+
+// De eerste keer voor een docent: waar je staat, en bij wie je moet zijn als dat niet klopt.
+export function WelkomDocent({ voornaam, plek, coordinatoren, onVerder }: { voornaam: string; plek: string; coordinatoren: string[]; onVerder: () => void }) {
+  const wie = coordinatoren.length ? coordinatoren.join(" of ") : "je coördinator";
+  return (
+    <main className="mx-auto max-w-smal px-6 py-8">
+      <h1 className="text-titel">Welkom, {voornaam}</h1>
+      <p className="mt-2">{plek ? `Je staat bij ${plek}. Klopt dat?` : "Je staat nog niet bij een vak of groep."} Zo niet, laat het {wie} weten.</p>
+      <p className="mt-4">Je ziet zo wat er voor jou al staat. Klopt het, dan zeg je dat met één knop. Doe je meer, dan vul je dat aan. Alleen je collega's van deze school en Iris, die Helder maakt, zien wat je invult.</p>
+      <div className="mt-6"><Knop onClick={onVerder}>Verder</Knop></div>
+    </main>
+  );
+}

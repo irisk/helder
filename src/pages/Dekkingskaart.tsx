@@ -6,6 +6,7 @@ import { Kaart } from "../dekkingskaart/Kaart";
 import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { Opzet } from "../dekkingskaart/Opzet";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
+import { methodeRecords } from "../dekkingskaart/methode";
 import { schoolMetId } from "../dekkingskaart/scholen";
 import { Keuze, TabKnop } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
@@ -61,20 +62,7 @@ function App({ school }: { school: SchoolConfig }) {
 
   // methode-dekking als virtuele activiteiten: alles is één soort record
   const alles: Activiteit[] = useMemo(() => {
-    const uitMethode: Activiteit[] = school.kolommen.flatMap((k) => {
-      const m = methode[k.id];
-      return (school.methodeDekking[m] ?? []).map((d, i): Activiteit => {
-        const id = `m-${m}-${d.code}-${i}`;
-        const antwoord = antwoorden[id];
-        return {
-          id,
-          titel: d.titel ?? `${m}: hoofdstuk over ${titelVan(d.code).toLowerCase()}`,
-          kolom: k.id, jaar: d.jaar, codes: [d.code], bron: "methode", door: m, op: "",
-          bronNotitie: d.bron, toelichting: d.toelichting, antwoord,
-          inLeerlijn: d.inLeerlijn || antwoord?.waarde === "ja", status: d.status,
-        };
-      });
-    });
+    const uitMethode = methodeRecords(school, methode, antwoorden, titelVan);
     // Alleen wat het gekozen leergebied raakt; een les die twee leergebieden raakt staat op beide kaarten.
     const hier = new Set(onderdelen.map((o) => o.code));
     return [...uitMethode, ...activiteiten].filter((a) => a.codes.some((c) => hier.has(c)));

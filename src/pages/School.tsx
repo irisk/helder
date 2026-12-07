@@ -1,36 +1,45 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
+import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
+import type { SchoolConfig } from "../dekkingskaart/types";
+import { Keuze, Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
 import { useSessie, type Lidmaatschap } from "../login/Sessie";
 import { CollegaBeheer } from "../school/CollegaBeheer";
-import { haalSchool } from "../school/data";
-import { leesOpzet, plekTekst, type SchoolOpzet } from "../school/opzet";
+import { haalLeden, haalSchool, type Lid } from "../school/data";
+import { MijnVak } from "../school/MijnVak";
+import { leesOpzet, naarSchoolConfig, plekTekst, type SchoolOpzet } from "../school/opzet";
 import { OpzetOverzicht } from "../school/OpzetOverzicht";
-import { Welkom } from "../school/Welkom";
+import { Welkom, WelkomDocent } from "../school/Welkom";
 import { InlogKader } from "./Inloggen";
 
 /* Het ingelogde deel: /school/:schoolId. Hier kom je na het inloggen.
-   Coördinator: Welkom (eerste keer), Opzet, Collega's. Docent: voorlopig alleen waar je staat;
-   "Mijn vak" en de kaart met echte gegevens volgen in de volgende stappen. */
+   Coördinator: Welkom (eerste keer), Opzet, Collega's, Mijn vak.
+   Docent (VO): Welkom (eerste keer), dan Mijn vak. Docent (PO): "Mijn groep" volgt in de volgende stap.
+   De kaart met echte gegevens komt daarna. */
 
-type Scherm = "welkom" | "opzet" | "collegas";
+type Scherm = "welkom" | "opzet" | "collegas" | "mijnvak";
 
 // Of de welkomstpagina al gezien is, per persoon, school en apparaat. Bewust niet in de database: dat is voor de pilot genoeg.
 const welkomSleutel = (userId: string, schoolId: string) => `helder-welkom-${userId}-${schoolId}`;
 
-function Balk({ lid, lidmaatschappen, scherm, setScherm }: { lid: Lidmaatschap; lidmaatschappen: Lidmaatschap[]; scherm: Scherm | null; setScherm: (s: Scherm) => void }) {
+type Geladen = { opzet: SchoolOpzet | null; leden: Lid[]; config: SchoolConfig | null };
+
+function Balk({ lid, lidmaatschappen, tabs, scherm, setScherm, metLeergebied }: {
+  lid: Lidmaatschap; lidmaatschappen: Lidmaatschap[]; metLeergebied: boolean;
+  tabs: [Scherm, string][]; scherm: Scherm; setScherm: (s: Scherm) => void;
+}) {
   const { uitloggen } = useSessie();
   const navigate = useNavigate();
-  const tabs = [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"]] as const;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-breed flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2.5">
         <span className="text-kop text-action">Helder</span>
-        {scherm && (
+        {tabs.length > 1 && (
           <nav className="flex flex-wrap gap-1" aria-label="Hoofdmenu">
             {tabs.map(([k, l]) => <TabKnop key={k} aan={scherm === k} onClick={() => setScherm(k)}>{l}</TabKnop>)}
           </nav>
         )}
+        {metLeergebied && <LeergebiedKeuze />}
         <div className="ml-auto flex flex-wrap items-center gap-4">
           {lidmaatschappen.length > 1 ? (
             <div className="w-56">
@@ -47,13 +56,22 @@ function Balk({ lid, lidmaatschappen, scherm, setScherm }: { lid: Lidmaatschap; 
   );
 }
 
-function Docent({ lid, opzet }: { lid: Lidmaatschap; opzet: SchoolOpzet | null }) {
-  const plek = opzet ? plekTekst(opzet, lid.kolommen, lid.jaren) : "";
+// Zelfde schakelaar als op de kaart: alleen als de school meer dan één leergebied heeft.
+function LeergebiedKeuze() {
+  const { school, leergebied, setLeergebied } = useSchool();
+  if (school.leergebieden.length < 2) return null;
+  return (
+    <div role="group" aria-label="Leergebied" className="flex flex-wrap gap-2">
+      {school.leergebieden.map((l) => <Keuze key={l.id} aan={leergebied.id === l.id} onClick={() => setLeergebied(l.id)}>{l.naam}</Keuze>)}
+    </div>
+  );
+}
+
+function Tekst({ titel, children }: { titel: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
-      <h1 className="text-titel">Welkom, {lid.naam.split(/\s+/)[0]}</h1>
-      <p className="mt-2">{plek ? `Je staat bij ${plek}.` : "Je staat nog niet bij een vak of groep."} Klopt dat niet? Laat het je coördinator weten.</p>
-      <p className="mt-4 text-ink-soft">Je scherm met wat er voor jou al staat, komt hier binnenkort.</p>
+      <h1 className="text-titel">{titel}</h1>
+      <p className="mt-2">{children}</p>
     </main>
   );
 }
@@ -61,7 +79,7 @@ function Docent({ lid, opzet }: { lid: Lidmaatschap; opzet: SchoolOpzet | null }
 export function School() {
   const { schoolId } = useParams();
   const { klaar, sessie, lidmaatschappen, herlaad } = useSessie();
-  const [opzet, setOpzet] = useState<SchoolOpzet | null | "laden">("laden");
+  const [geladen, setGeladen] = useState<Geladen | null>(null);
   const [scherm, setScherm] = useState<Scherm>("opzet");
 
   const lid = lidmaatschappen.find((l) => l.schoolId === schoolId);
@@ -69,9 +87,15 @@ export function School() {
 
   useEffect(() => {
     if (!lid || !userId) return; // bij uitloggen: niet nog als anoniem ophalen
-    setOpzet("laden");
-    haalSchool(lid.schoolId).then((s) => setOpzet(s ? leesOpzet(s.config) : null));
-    if (lid.rol === "coordinator") setScherm(localStorage.getItem(welkomSleutel(userId, lid.schoolId)) ? "opzet" : "welkom");
+    setGeladen(null);
+    const gezien = !!localStorage.getItem(welkomSleutel(userId, lid.schoolId));
+    setScherm(!gezien ? "welkom" : lid.rol === "coordinator" ? "opzet" : "mijnvak");
+    Promise.all([haalSchool(lid.schoolId), haalLeden(lid.schoolId)]).then(([s, leden]) => {
+      const opzet = s ? leesOpzet(s.config) : null;
+      // Wie bij welk vak staat, voor de namenlijst in "Mijn vak"
+      const docenten = leden.flatMap((l) => l.kolommen.map((kolom) => ({ naam: l.naam, kolom })));
+      setGeladen({ opzet, leden, config: s && opzet ? naarSchoolConfig(s.id, s.naam, opzet, docenten) : null });
+    });
   }, [lid?.schoolId, userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!klaar) return <InlogKader titel="Even laden"><p className="text-ink-soft">Even kijken…</p></InlogKader>;
@@ -86,26 +110,38 @@ export function School() {
     setScherm(s);
   };
   const coordinator = lid.rol === "coordinator";
+  const vo = geladen?.opzet?.sector === "vo";
+  const tabs: [Scherm, string][] = coordinator
+    ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ...(vo ? [["mijnvak", "Mijn vak"] as [Scherm, string]] : [])]
+    : [];
 
-  return (
+  const inhoud = () => {
+    if (!geladen) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
+    const { opzet, leden, config } = geladen;
+    if (scherm === "welkom") {
+      if (coordinator) return <Welkom school={lid.school} onVerder={() => kies("opzet")} />;
+      const coordinatoren = leden.filter((l) => l.rol === "coordinator").map((l) => l.naam);
+      return <WelkomDocent voornaam={lid.naam.split(/\s+/)[0]} plek={opzet ? plekTekst(opzet, lid.kolommen, lid.jaren) : ""} coordinatoren={coordinatoren} onVerder={() => kies("mijnvak")} />;
+    }
+    if (!opzet || !config) {
+      return <Tekst titel="De opzet is nog niet klaar">Iris richt jullie school nog in. Daarna kun je hier verder.</Tekst>;
+    }
+    if (scherm === "opzet" && coordinator) return <OpzetOverzicht opzet={opzet} onVerder={() => kies("collegas")} />;
+    if (scherm === "collegas" && coordinator) {
+      return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />;
+    }
+    if (!vo) {
+      return <Tekst titel={`Je staat bij ${plekTekst(opzet, lid.kolommen, lid.jaren) || "nog geen groep"}`}>Het scherm voor je groep komt hier binnenkort.</Tekst>;
+    }
+    return <MijnVak schoolId={lid.schoolId} mijnNaam={lid.naam} mijnKolommen={lid.kolommen} />;
+  };
+
+  const pagina = (
     <div className="min-h-screen">
-      <Balk lid={lid} lidmaatschappen={lidmaatschappen} scherm={coordinator ? scherm : null} setScherm={kies} />
-      {opzet === "laden" ? (
-        <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>
-      ) : !coordinator ? (
-        <Docent lid={lid} opzet={opzet} />
-      ) : scherm === "welkom" ? (
-        <Welkom school={lid.school} onVerder={() => kies("opzet")} />
-      ) : opzet === null ? (
-        <main className="mx-auto max-w-smal px-6 py-8">
-          <h1 className="text-titel">De opzet is nog niet klaar</h1>
-          <p className="mt-2">Iris richt jullie school nog in. Daarna kun je hier je collega's toevoegen.</p>
-        </main>
-      ) : scherm === "opzet" ? (
-        <OpzetOverzicht opzet={opzet} onVerder={() => kies("collegas")} />
-      ) : (
-        <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />
-      )}
+      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={scherm === "mijnvak" && !!geladen?.config && vo} />
+      {inhoud()}
     </div>
   );
+  // key: een andere school begint met een schone leergebied-keuze
+  return geladen?.config ? <SchoolProvider key={geladen.config.id} school={geladen.config}>{pagina}</SchoolProvider> : pagina;
 }

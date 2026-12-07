@@ -9,8 +9,9 @@ import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel, Veld } from "./ui"
    een lijst van wat ontbreekt. "Klaar" markeert de kolom als bevestigd; daar leest de kaart
    zijn schaduw uit. */
 
-export function DocentModus({ kolom, methode, regels, naam, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
+export function DocentModus({ kolom, methode, regels, naam, naamVast = false, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
   kolom: Kolom; methode?: string; regels: Activiteit[]; naam: string; nagelopen?: Nagelopen;
+  naamVast?: boolean; // ingelogd: de naam komt uit de login, niemand hoeft hem in te typen
   setKolom: (k: string) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
@@ -33,6 +34,7 @@ export function DocentModus({ kolom, methode, regels, naam, nagelopen, setKolom,
   const ontbreekt = onderdelen.filter((o) => !geraakt.has(o.code));
   const details = (a: Activiteit) => `${a.codes.map(titelVan).join(", ")}, ${a.jaar === null ? `${school.jaarLabel} niet bekend` : jaarTekst(a.jaar)}. ${herkomst(a)}`;
   const metNaam = (doe: (door: string) => void) => () => {
+    if (naamVast) { doe(naam); return; }
     if (!ik.trim()) { setNaamNodig(true); return; }
     setNaamNodig(false); doe(ik.trim());
   };
@@ -83,7 +85,7 @@ export function DocentModus({ kolom, methode, regels, naam, nagelopen, setKolom,
                 key={bezig?.id ?? "nieuw"}
                 kop={bezig ? "Les bewerken" : "Les toevoegen"}
                 begin={bezig ?? undefined} bewerken={!!bezig}
-                naam={ik} kolomId={kolom.id} toonCodes={false}
+                naam={naamVast ? naam : ik} naamVast={naamVast} kolomId={kolom.id} toonCodes={false}
                 onOpslaan={(v) => { setIk(v.door); if (bezig) { bewerk(bezig.id, v); setBezig(null); } else voegToe(kolom.id, v); setFormulier(false); }}
                 onAnnuleer={() => { setBezig(null); setFormulier(false); }}
               />

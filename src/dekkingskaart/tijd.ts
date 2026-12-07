@@ -5,6 +5,12 @@ export const vandaagISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+// Een tijdstip uit de database ("2026-12-07T13:46:19+00:00") als lokale datum, zoals de rest hier rekent.
+export const datumVan = (tijdstip: string) => {
+  const d = new Date(tijdstip);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 // Voor verzonnen scholen: een datum relatief aan vandaag, zodat de demo niet vanzelf veroudert.
 export const dagenTerug = (n: number) => {
   const d = new Date();
