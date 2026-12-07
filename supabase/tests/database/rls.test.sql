@@ -2,6 +2,11 @@
 -- Alles gebeurt in één transactie die aan het eind wordt teruggedraaid.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Op het gehoste project draait de test als `cli_login_postgres`, lokaal als `postgres`. Dus
+-- expliciet postgres worden (ook verderop, in plaats van `reset role`), en `extensions` in het
+-- zoekpad zetten, waar pgTAP staat.
+set local role postgres;
+set local search_path = public, extensions;
 select plan(34);
 
 -- ---------- opzet (als postgres, zonder RLS) ----------
@@ -62,7 +67,7 @@ set local role anon;
 select throws_ok($$ select * from public.activiteiten $$, '42501', null, 'anoniem: geen toegang tot activiteiten');
 select throws_ok($$ select * from public.scholen $$, '42501', null, 'anoniem: geen toegang tot scholen');
 select throws_ok($$ select * from public.leden $$, '42501', null, 'anoniem: geen toegang tot leden');
-reset role;
+set local role postgres;
 
 -- ---------- 3. docent A leest alleen school A ----------
 set local role authenticated;
@@ -119,7 +124,7 @@ select throws_ok($$ insert into public.leden (school_id, user_id, naam, rol) val
   '42501', null, 'coördinator A kan zichzelf niet aan B toevoegen');
 
 -- ---------- 9. nakijken als postgres: is B echt onaangeroerd? ----------
-reset role;
+set local role postgres;
 select is((select titel from public.activiteiten where id = 'b0000000-0000-0000-0000-00000000000b'), 'Les B', 'de update van A heeft B niet geraakt');
 select is((select school_id from public.activiteiten where id = 'a0000000-0000-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-000000000001'::uuid, 'les A staat nog bij A');
 
