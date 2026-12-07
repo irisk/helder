@@ -6,6 +6,7 @@ import { Keuze, Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
 import { useSessie, type Lidmaatschap } from "../login/Sessie";
 import { CollegaBeheer } from "../school/CollegaBeheer";
 import { haalLeden, haalSchool, type Lid } from "../school/data";
+import { MijnGroep } from "../school/MijnGroep";
 import { MijnVak } from "../school/MijnVak";
 import { leesOpzet, naarSchoolConfig, plekTekst, type SchoolOpzet } from "../school/opzet";
 import { OpzetOverzicht } from "../school/OpzetOverzicht";
@@ -13,8 +14,8 @@ import { Welkom, WelkomDocent } from "../school/Welkom";
 import { InlogKader } from "./Inloggen";
 
 /* Het ingelogde deel: /school/:schoolId. Hier kom je na het inloggen.
-   Coördinator: Welkom (eerste keer), Opzet, Collega's, Mijn vak.
-   Docent (VO): Welkom (eerste keer), dan Mijn vak. Docent (PO): "Mijn groep" volgt in de volgende stap.
+   Coördinator: Welkom (eerste keer), Opzet, Collega's, en Mijn vak (VO) of Mijn groep (PO).
+   Docent: Welkom (eerste keer), dan Mijn vak (VO) of Mijn groep (PO). Beide heten intern "mijnvak".
    De kaart met echte gegevens komt daarna. */
 
 type Scherm = "welkom" | "opzet" | "collegas" | "mijnvak";
@@ -112,7 +113,7 @@ export function School() {
   const coordinator = lid.rol === "coordinator";
   const vo = geladen?.opzet?.sector === "vo";
   const tabs: [Scherm, string][] = coordinator
-    ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ...(vo ? [["mijnvak", "Mijn vak"] as [Scherm, string]] : [])]
+    ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ["mijnvak", vo ? "Mijn vak" : "Mijn groep"]]
     : [];
 
   const inhoud = () => {
@@ -130,15 +131,13 @@ export function School() {
     if (scherm === "collegas" && coordinator) {
       return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />;
     }
-    if (!vo) {
-      return <Tekst titel={`Je staat bij ${plekTekst(opzet, lid.kolommen, lid.jaren) || "nog geen groep"}`}>Het scherm voor je groep komt hier binnenkort.</Tekst>;
-    }
+    if (!vo) return <MijnGroep schoolId={lid.schoolId} mijnNaam={lid.naam} mijnJaren={lid.jaren} />;
     return <MijnVak schoolId={lid.schoolId} mijnNaam={lid.naam} mijnKolommen={lid.kolommen} />;
   };
 
   const pagina = (
     <div className="min-h-screen">
-      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={scherm === "mijnvak" && !!geladen?.config && vo} />
+      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={scherm === "mijnvak" && !!geladen?.config} />
       {inhoud()}
     </div>
   );

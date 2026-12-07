@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local role postgres;
 set local search_path = public, extensions;
-select plan(7);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('55555555-0000-0000-0000-000000000001', 'sam@test.local'),
@@ -38,6 +38,11 @@ select set_config('request.jwt.claims', '{"sub":"55555555-0000-0000-0000-0000000
 insert into public.methode_antwoorden (school_id, sleutel, waarde) values ('aaaaaaaa-0000-0000-0000-0000000000d0', 'm-x-21A-0', 'nee')
   on conflict (school_id, sleutel) do update set waarde = excluded.waarde;
 select is((select waarde || ' ' || door_naam from public.methode_antwoorden where sleutel = 'm-x-21A-0'), 'nee Noor', 'een nieuw antwoord overschrijft, met de nieuwe naam');
+
+-- PO: een leerkracht bevestigt een groep (jaar), niet een vak
+insert into public.bevestigingen (school_id, leergebied_id, jaar, door_naam) values ('aaaaaaaa-0000-0000-0000-0000000000d0', 'dg', 5, 'Sam');
+select is((select door_naam || ' ' || coalesce(kolom, '-') from public.bevestigingen where jaar = 5), 'Noor -', 'groep bevestigen: per jaar, met de eigen naam');
+select throws_ok($$ insert into public.bevestigingen (school_id, leergebied_id) values ('aaaaaaaa-0000-0000-0000-0000000000d0', 'dg') $$, '23514', null, 'een bevestiging zonder vak of groep kan niet');
 
 -- Bevestigingen zijn alleen toevoegen: niemand wist of verandert ze
 select throws_ok($$ update public.bevestigingen set kolom = 'ned' $$, '42501', null, 'een bevestiging verandert niet');

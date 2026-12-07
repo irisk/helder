@@ -35,6 +35,8 @@ export function useLessen(schoolId: string, mijnNaam: string) {
   const [activiteiten, setActiviteiten] = useState<Activiteit[] | null>(null);
   // per leergebied, per kolom: de laatste bevestiging
   const [nagelopenPer, setNagelopenPer] = useState<Record<string, Record<string, Nagelopen>>>({});
+  // PO: per leergebied, per groep (jaar): de laatste bevestiging van een leerkracht
+  const [nagelopenJaarPer, setNagelopenJaarPer] = useState<Record<string, Record<number, Nagelopen>>>({});
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
   const [fout, setFout] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export function useLessen(schoolId: string, mijnNaam: string) {
     if (!supabase) return;
     const [les, bev, ant] = await Promise.all([
       supabase.from("activiteiten").select("*").eq("school_id", schoolId).order("op"),
-      supabase.from("bevestigingen").select("leergebied_id, kolom, door_naam, op").eq("school_id", schoolId).not("kolom", "is", null).order("op"),
+      supabase.from("bevestigingen").select("leergebied_id, kolom, jaar, door_naam, op").eq("school_id", schoolId).order("op"),
       supabase.from("methode_antwoorden").select("sleutel, waarde, door_naam, op").eq("school_id", schoolId),
     ]);
     if (les.error || bev.error || ant.error) {
@@ -51,11 +53,15 @@ export function useLessen(schoolId: string, mijnNaam: string) {
     }
     setActiviteiten((les.data as LesRij[]).map(naarActiviteit));
     const per: Record<string, Record<string, Nagelopen>> = {};
+    const perJaar: Record<string, Record<number, Nagelopen>> = {};
     for (const b of bev.data) {
-      // oplopend gesorteerd: de laatste overschrijft
-      (per[b.leergebied_id] ??= {})[b.kolom] = { door: b.door_naam ?? "Onbekend", op: datumVan(b.op) };
+      // oplopend gesorteerd: de laatste overschrijft. Een bevestiging is per vak (VO) of per groep (PO).
+      const n = { door: b.door_naam ?? "Onbekend", op: datumVan(b.op) };
+      if (b.kolom) (per[b.leergebied_id] ??= {})[b.kolom] = n;
+      else if (b.jaar !== null) (perJaar[b.leergebied_id] ??= {})[b.jaar] = n;
     }
     setNagelopenPer(per);
+    setNagelopenJaarPer(perJaar);
     setAntwoorden(Object.fromEntries(ant.data.map((a) => [a.sleutel, { waarde: a.waarde, door: a.door_naam ?? "Onbekend", op: datumVan(a.op) }])));
   }, [schoolId]);
 
@@ -74,6 +80,7 @@ export function useLessen(schoolId: string, mijnNaam: string) {
     laden: activiteiten === null && !fout,
     activiteiten: activiteiten ?? [],
     nagelopenPer,
+    nagelopenJaarPer,
     antwoorden,
     fout,
     voegToe: (kolom: string, v: ActiviteitVelden) =>
@@ -84,5 +91,7 @@ export function useLessen(schoolId: string, mijnNaam: string) {
       schrijf(() => db.from("methode_antwoorden").upsert({ school_id: schoolId, sleutel, waarde })),
     bevestig: (leergebiedId: string, kolom: string) =>
       schrijf(() => db.from("bevestigingen").insert({ school_id: schoolId, leergebied_id: leergebiedId, kolom })),
+    bevestigGroep: (leergebiedId: string, jaar: number) =>
+      schrijf(() => db.from("bevestigingen").insert({ school_id: schoolId, leergebied_id: leergebiedId, jaar })),
   };
 }
