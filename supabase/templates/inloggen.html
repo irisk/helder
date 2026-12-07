@@ -1,0 +1,8 @@
+<!-- Eén mail voor inloggen, met code én link. Staat in zowel "magic link" als "confirm signup",
+     omdat iemand die voor het eerst inlogt de tweede krijgt. De link gaat naar een pagina met een
+     knop, zodat een mailscanner die links opent de link niet opmaakt. -->
+<p>Je inlogcode voor Helder:</p>
+<p style="font-size:24px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+<p>Of klik op deze link: <a href="{{ .SiteURL }}/inloggen/bevestig?token_hash={{ .TokenHash }}&amp;type=email">Inloggen bij Helder</a></p>
+<p>De code en de link zijn een uur geldig en werken één keer.</p>
+<p>Heb je dit niet aangevraagd? Dan kun je deze mail negeren.</p>

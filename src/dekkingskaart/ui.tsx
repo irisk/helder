@@ -77,11 +77,12 @@ export function Keuze({ children, aan, onClick, label, titel }: { children: Reac
 
 const veldKlas = "h-10 w-full rounded-veld border border-field bg-surface px-3 font-normal text-ink placeholder:text-ink-soft";
 
-export function Veld({ label, value, onChange, placeholder, list }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; list?: string }) {
+// `soort`, `autoComplete` en `inputMode` laten de browser en het toetsenbord meehelpen (mail, code).
+export function Veld({ label, value, onChange, placeholder, list, soort = "text", autoComplete, inputMode, autoFocus }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; list?: string; soort?: "text" | "email"; autoComplete?: string; inputMode?: "text" | "email" | "numeric"; autoFocus?: boolean }) {
   return (
     <label className="block font-semibold">
       {label}
-      <input value={value} list={list} placeholder={placeholder} onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} className={`mt-1.5 ${veldKlas}`} />
+      <input type={soort} value={value} list={list} placeholder={placeholder} autoComplete={autoComplete} inputMode={inputMode} autoFocus={autoFocus} onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} className={`mt-1.5 ${veldKlas}`} />
     </label>
   );
 }

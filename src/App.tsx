@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { SessieProvider } from "./login/Sessie";
+import { Bevestig } from "./pages/Bevestig";
 import { Dekkingskaart } from "./pages/Dekkingskaart";
+import { Inloggen } from "./pages/Inloggen";
 import { Lagen } from "./pages/Lagen";
 import { Over } from "./pages/Over";
 import { Privacy } from "./pages/Privacy";
@@ -17,7 +20,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <>
+    <SessieProvider>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Over />} />
@@ -28,8 +31,10 @@ export default function App() {
         <Route path="/lagen" element={<Lagen />} />
         <Route path="/product" element={<Product />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/inloggen" element={<Inloggen />} />
+        <Route path="/inloggen/bevestig" element={<Bevestig />} />
         <Route path="*" element={<Over />} />
       </Routes>
-    </>
+    </SessieProvider>
   );
 }
