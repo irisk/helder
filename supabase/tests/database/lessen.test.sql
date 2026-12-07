@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local role postgres;
 set local search_path = public, extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('55555555-0000-0000-0000-000000000001', 'sam@test.local'),
@@ -47,6 +47,12 @@ select throws_ok($$ insert into public.bevestigingen (school_id, leergebied_id) 
 -- Bevestigingen zijn alleen toevoegen: niemand wist of verandert ze
 select throws_ok($$ update public.bevestigingen set kolom = 'ned' $$, '42501', null, 'een bevestiging verandert niet');
 select throws_ok($$ delete from public.bevestigingen $$, '42501', null, 'een bevestiging verdwijnt niet');
+
+-- Verwijderen mag iedereen van de school; de log bewaart de hele les, zodat die terug kan
+delete from public.activiteiten where id = 'd0000000-0000-0000-0000-00000000000d';
+select is((select count(*)::int from public.activiteiten where id = 'd0000000-0000-0000-0000-00000000000d'), 0, 'een lid verwijdert een les');
+set local role postgres;
+select is((select oud->>'titel' from public.wijzigingen where rij = 'd0000000-0000-0000-0000-00000000000d' and actie = 'delete'), 'Bijgewerkte les', 'de log bewaart de verwijderde les');
 
 select * from finish();
 rollback;

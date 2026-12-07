@@ -23,16 +23,22 @@ function Cel({ regels, schaduw, label, onKlik, onHover, onWeg }: {
   );
 }
 
-export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewerk, verwijder }: {
+export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam, naamVast, naVerwijderen, voegToe, bewerk, verwijder }: {
   alles: Activiteit[];
   laatstBijgewerkt: (kolom: string) => string | null;
-  nagelopen: Record<string, Nagelopen>;
+  nagelopen: Record<string, Nagelopen>; // per kolom (VO: per vak)
+  // PO: bevestigd per groep, niet per kolom. Met een groep gekozen geldt die bevestiging voor de hele
+  // kaart; bij "Alle" is er geen schaduw en zegt een regel boven de kaart welke groepen bevestigd zijn.
+  // Tijdelijk: het raster met verwisselbare assen zet groepen straks in de kolommen.
+  nagelopenJaar?: Record<number, Nagelopen>;
   naam: string;
+  naamVast?: boolean;
+  naVerwijderen?: string;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
   verwijder: (id: string) => void;
 }) {
-  const { school, leergebied, titelVan, kolomVan, welkJaar, elkJaar } = useSchool();
+  const { school, leergebied, titelVan, kolomVan, welkJaar, elkJaar, jaarTekst } = useSchool();
   const [openKolom, setOpenKolom] = useState<string | null>(null);
   const [viaCode, setViaCode] = useState<string | null>(null);
   const [jaar, setJaar] = useState(0); // 0 = alle
@@ -47,6 +53,10 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewer
   const zichtbaar = alles.filter((a) => inJaar(a) && a.antwoord?.waarde !== "nee");
   const rijen = { gridTemplateColumns: `minmax(${LABEL_BREEDTE}px,1fr) repeat(${school.kolommen.length}, minmax(${KOLOM_BREEDTE}px, 1fr))` };
   const onbekendJaar = jaar > 0 && zichtbaar.some((a) => a.jaar === null);
+  const perGroep = !!nagelopenJaar;
+  const schaduwAan = !perGroep || jaar > 0;
+  const bevestiging = (kolom: string): Nagelopen | undefined => (perGroep ? (jaar ? nagelopenJaar[jaar] : undefined) : nagelopen[kolom]);
+  const bevestigdeGroepen = perGroep ? school.jaren.filter((j) => nagelopenJaar[j]) : [];
 
   const toonHover = (e: { currentTarget: HTMLElement }, code: string, kolom: string, regels: Activiteit[]) => {
     if (!regels.length) return;
@@ -54,8 +64,9 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewer
     setHover({ code, kolom, regels, x: r.left + r.width / 2, y: r.bottom });
   };
   const celProps = (o: Onderdeel, k: { id: string; naam: string }, regels: Activiteit[], wat: string) => ({
-    regels, schaduw: !nagelopen[k.id],
-    label: regels.length ? `${k.naam}, ${wat}: ${regels.length === 1 ? "1 les" : `${regels.length} lessen`}` : `${k.naam}, ${wat}: ${nagelopen[k.id] ? "bevestigd, hier niets" : "nog niet bevestigd"}`,
+    regels, schaduw: schaduwAan && !bevestiging(k.id),
+    label: regels.length ? `${k.naam}, ${wat}: ${regels.length === 1 ? "1 les" : `${regels.length} lessen`}`
+      : `${k.naam}, ${wat}: ${!schaduwAan ? "niets" : bevestiging(k.id) ? "bevestigd, hier niets" : "nog niet bevestigd"}`,
     onKlik: () => { setViaCode(o.code); setOpenKolom(k.id); },
     onHover: (e: { currentTarget: HTMLElement }) => toonHover(e, o.code, k.id, regels),
     onWeg: () => setHover(null),
@@ -74,18 +85,27 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewer
         </div>
       </div>
 
+      {perGroep && jaar === 0 && (
+        <p className="mb-3 text-ink-soft">
+          {bevestigdeGroepen.length
+            ? <>Bevestigd: {bevestigdeGroepen.map((j) => `${jaarTekst(j)} door ${nagelopenJaar![j].door}, ${watGeleden(nagelopenJaar![j].op)}`).join("; ")}. </>
+            : "Nog geen " + school.jaarLabel + " bevestigd. "}
+          Kies een {school.jaarLabel} om te zien wat nog niet bevestigd is.
+        </p>
+      )}
       <div className="overflow-x-auto rounded-kaart border border-line bg-surface">
         <div style={{ minWidth: LABEL_BREEDTE + school.kolommen.length * KOLOM_BREEDTE }}>
           <div className="grid items-stretch border-b border-line-strong" style={rijen}>
             <div className="sticky left-0 z-10 flex items-end bg-surface px-4 py-3 font-semibold">Onderdeel</div>
             {school.kolommen.map((k) => {
-              const n = nagelopen[k.id]; const lb = laatstBijgewerkt(k.id);
-              const uitleg = `${k.naam}. ${n ? `Bevestigd door ${n.door}, ${watGeleden(n.op)}.` : "Nog niet bevestigd."}${lb ? ` Laatst bijgewerkt ${watGeleden(lb)}.` : ""}`;
+              const n = bevestiging(k.id); const lb = laatstBijgewerkt(k.id);
+              const stand = !schaduwAan ? "" : n ? ` Bevestigd door ${n.door}, ${watGeleden(n.op)}.` : " Nog niet bevestigd.";
+              const uitleg = `${k.naam}.${stand}${lb ? ` Laatst bijgewerkt ${watGeleden(lb)}.` : ""}`;
               return (
                 <button key={k.id} onClick={() => setOpenKolom(k.id)} title={uitleg} aria-label={uitleg}
-                  className={`px-1.5 py-2.5 text-center transition hover:bg-action-soft ${n ? "" : "bg-shade"}`}>
+                  className={`px-1.5 py-2.5 text-center transition hover:bg-action-soft ${schaduwAan && !n ? "bg-shade" : ""}`}>
                   <span className="block font-semibold leading-tight">{k.naam}</span>
-                  <span className="mt-0.5 block"><Datum iso={n?.op ?? null} /></span>
+                  {schaduwAan && <span className="mt-0.5 block"><Datum iso={n?.op ?? null} /></span>}
                 </button>
               );
             })}
@@ -150,8 +170,10 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewer
         <span className="inline-flex items-center gap-2"><Boek /> Uit de methode</span>
         <span className="inline-flex items-center gap-2"><Persoon /> Van een docent</span>
         <span className="inline-flex items-center gap-2"><span className="text-klein tabular-nums">3</span> Aantal lessen en projecten</span>
-        <span className="inline-flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border border-line bg-shade" /> Nog niet bevestigd door een docent</span>
-        <span className="inline-flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border border-line bg-surface" /> Leeg en bevestigd: hier gebeurt niets</span>
+        {schaduwAan && <>
+          <span className="inline-flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border border-line bg-shade" /> Nog niet bevestigd door een {perGroep ? "leerkracht" : "docent"}</span>
+          <span className="inline-flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border border-line bg-surface" /> Leeg en bevestigd: hier gebeurt niets</span>
+        </>}
       </div>
       {onbekendJaar && (
         <p className="mt-2 max-w-regel text-legenda text-ink-soft">
@@ -180,7 +202,7 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, naam, voegToe, bewer
       )}
 
       {openKolom && (
-        <VakPaneel kolom={kolomVan(openKolom)} regels={alles.filter((a) => a.kolom === openKolom)} laatst={laatstBijgewerkt(openKolom)} bevestigd={nagelopen[openKolom]} viaCode={viaCode} naam={naam}
+        <VakPaneel kolom={kolomVan(openKolom)} regels={alles.filter((a) => a.kolom === openKolom)} laatst={laatstBijgewerkt(openKolom)} bevestigd={bevestiging(openKolom)} viaCode={viaCode} naam={naam} naamVast={naamVast} naVerwijderen={naVerwijderen}
                    onSluit={() => { setOpenKolom(null); setViaCode(null); }} setViaCode={setViaCode}
                    voegToe={voegToe} bewerk={bewerk} verwijder={verwijder} />
       )}

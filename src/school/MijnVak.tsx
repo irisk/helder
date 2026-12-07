@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { DocentModus } from "../dekkingskaart/DocentModus";
-import { methodeRecords } from "../dekkingskaart/methode";
+import { eersteMethodes, methodeRecords } from "../dekkingskaart/methode";
 import { useSchool } from "../dekkingskaart/SchoolContext";
 import { useLessen } from "./lessen";
 
@@ -13,8 +13,7 @@ export function MijnVak({ schoolId, mijnNaam, mijnKolommen }: { schoolId: string
   const [kolomId, setKolomId] = useState(mijnKolommen.find((k) => school.kolommen.some((x) => x.id === k)) ?? school.kolommen[0].id);
   const [bevestigd, setBevestigd] = useState(false);
 
-  // Per vak de eerste methode uit de opzet. Kiezen tussen methodes is iets voor later.
-  const methode = useMemo(() => Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]])), [school]);
+  const methode = useMemo(() => eersteMethodes(school), [school]);
   const regels = useMemo(() => {
     const hier = new Set(onderdelen.map((o) => o.code));
     const alles = [...methodeRecords(school, methode, data.antwoorden, titelVan), ...data.activiteiten];

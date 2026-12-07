@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Keuze, Knop, knopKlas, Veld } from "../dekkingskaart/ui";
+import { BevestigWeg, Keuze, Knop, knopKlas, Veld } from "../dekkingskaart/ui";
 import { haalLeden, haalUitnodigingen, nodigUit, trekIn, verwijderLid, wijzigLid, type Lid, type Uitnodiging } from "./data";
 import { plekTekst, type SchoolOpzet } from "./opzet";
 
@@ -146,13 +146,8 @@ function LidRegel({ lid, ik, opzet, schoolId, onWijziging }: { lid: Lid; ik: boo
         </div>
       )}
       {stand === "verwijder" && (
-        <div className="mt-3 space-y-3">
-          <p>{lid.naam} ziet deze school dan niet meer. Wat {lid.naam} heeft ingevuld, blijft staan, met de naam erbij.</p>
-          <div className="flex flex-wrap gap-2">
-            <Knop onClick={() => doe(() => verwijderLid(schoolId, lid.userId))}>Ja, verwijder</Knop>
-            <Knop soort="stil" onClick={() => { setStand("rust"); setFout(null); }}>Annuleren</Knop>
-          </div>
-        </div>
+        <BevestigWeg tekst={`${lid.naam} ziet deze school dan niet meer. Wat ${lid.naam} heeft ingevuld, blijft staan, met de naam erbij.`}
+          ja="Ja, verwijder" onJa={() => doe(() => verwijderLid(schoolId, lid.userId))} onNee={() => { setStand("rust"); setFout(null); }} />
       )}
       {fout && <p role="alert" className="mt-2">{fout}</p>}
     </div>
@@ -200,16 +195,9 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, onEigenWijziging 
             <h2 className="text-kop">Uitgenodigd, nog niet ingelogd</h2>
             <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
               {uitnodigingen.map((u) => (
-                <div key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                  <div className="min-w-0 flex-1 basis-[240px]">
-                    <div className="font-semibold">{u.naam}</div>
-                    <div className="text-klein text-ink-soft">{[u.email, u.rol === "coordinator" ? "coördinator" : "", plekTekst(opzet, u.kolommen, u.jaren)].filter(Boolean).join(", ")}</div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Knop soort="stil" onClick={() => { setToevoegen(false); setBerichtTekst(bericht(u, po, ikNaam)); }}>Bericht</Knop>
-                    <Knop soort="stil" onClick={async () => { const f = await trekIn(u.id); setFout(f); laad(); }}>Intrekken</Knop>
-                  </div>
-                </div>
+                <UitnodigingRegel key={u.id} u={u} opzet={opzet}
+                  onBericht={() => { setToevoegen(false); setBerichtTekst(bericht(u, po, ikNaam)); }}
+                  onIntrekken={async () => { const f = await trekIn(u.id); setFout(f); laad(); }} />
               ))}
             </div>
             <p className="mt-2 text-klein text-ink-soft">Iets aanpassen? Trek de uitnodiging in en voeg je collega opnieuw toe.</p>
@@ -229,5 +217,29 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, onEigenWijziging 
         </section>
       </div>
     </main>
+  );
+}
+
+function UitnodigingRegel({ u, opzet, onBericht, onIntrekken }: { u: Uitnodiging; opzet: SchoolOpzet; onBericht: () => void; onIntrekken: () => void }) {
+  const [zeker, setZeker] = useState(false);
+  return (
+    <div className="px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-[240px]">
+          <div className="font-semibold">{u.naam}</div>
+          <div className="text-klein text-ink-soft">{[u.email, u.rol === "coordinator" ? "coördinator" : "", plekTekst(opzet, u.kolommen, u.jaren)].filter(Boolean).join(", ")}</div>
+        </div>
+        {!zeker && (
+          <div className="flex shrink-0 items-center gap-2">
+            <Knop soort="stil" onClick={onBericht}>Bericht</Knop>
+            <Knop soort="stil" onClick={() => setZeker(true)}>Intrekken</Knop>
+          </div>
+        )}
+      </div>
+      {zeker && (
+        <BevestigWeg tekst={`${u.naam} kan dan niet meer inloggen met deze uitnodiging. Je kunt later opnieuw uitnodigen.`}
+          ja="Ja, trek in" onJa={onIntrekken} onNee={() => setZeker(false)} />
+      )}
+    </div>
   );
 }

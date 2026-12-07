@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ActiviteitFormulier } from "../dekkingskaart/ActiviteitFormulier";
-import { methodeRecords } from "../dekkingskaart/methode";
+import { eersteMethodes, methodeRecords } from "../dekkingskaart/methode";
 import { useSchool } from "../dekkingskaart/SchoolContext";
 import { watGeleden } from "../dekkingskaart/tijd";
 import type { Activiteit } from "../dekkingskaart/types";
@@ -24,8 +24,7 @@ export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string;
   const [gaten, setGaten] = useState(false);
   const [bevestigd, setBevestigd] = useState(false);
 
-  // Per vakgebied de eerste methode uit de opzet, net als bij "Mijn vak".
-  const methode = useMemo(() => Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]])), [school]);
+  const methode = useMemo(() => eersteMethodes(school), [school]);
   const regels = useMemo(() => {
     const hier = new Set(onderdelen.map((o) => o.code));
     const alles = [...methodeRecords(school, methode, data.antwoorden, titelVan), ...data.activiteiten];

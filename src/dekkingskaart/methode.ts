@@ -25,3 +25,7 @@ export function methodeRecords(
     });
   });
 }
+
+// Per kolom de eerste methode uit de opzet. Kiezen tussen methodes doet alleen de demo nog.
+export const eersteMethodes = (school: Pick<SchoolConfig, "kolommen">): Record<string, string> =>
+  Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]]));

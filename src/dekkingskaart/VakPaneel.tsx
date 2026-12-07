@@ -3,12 +3,14 @@ import { ActiviteitFormulier } from "./ActiviteitFormulier";
 import { useSchool } from "./SchoolContext";
 import { watGeleden } from "./tijd";
 import type { Activiteit, ActiviteitVelden, Kolom, Nagelopen } from "./types";
-import { Code, herkomst, Keuze, Knop, LijstRegel } from "./ui";
+import { BevestigWeg, Code, herkomst, Keuze, Knop, LijstRegel } from "./ui";
 
 /* Hier gebeurt het lezen, toevoegen en bewerken van één vak. */
 
-export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, onSluit, setViaCode, voegToe, bewerk, verwijder }: {
+export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, naamVast = false, naVerwijderen, onSluit, setViaCode, voegToe, bewerk, verwijder }: {
   kolom: Kolom; regels: Activiteit[]; laatst: string | null; bevestigd?: Nagelopen; viaCode: string | null; naam: string; onSluit: () => void;
+  naamVast?: boolean; // ingelogd: de naam komt uit de login
+  naVerwijderen?: string; // extra zin bij de bevestiging, bijv. dat Iris een les kan terugzetten
   setViaCode: (c: string | null) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
@@ -18,6 +20,7 @@ export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, onS
   const [open, setOpen] = useState<string | null>(null);
   const [bezig, setBezig] = useState<Activiteit | null>(null);
   const [formulier, setFormulier] = useState(false);
+  const [weg, setWeg] = useState<string | null>(null); // de les waarvan we vragen of hij echt weg moet
   const [wie, setWie] = useState<string | null>(null);
   const docenten = [...new Set(regels.filter((a) => a.bron === "docent").map((a) => a.docent ?? a.door))];
   const getoond = regels.filter((a) => (!viaCode || a.codes.includes(viaCode)) && (!wie || a.bron === "methode" || (a.docent ?? a.door) === wie));
@@ -61,12 +64,16 @@ export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, onS
               return (
                 <LijstRegel key={a.id} a={a} details={details(a)} acties={<>
                   {a.toelichting && <Knop soort="stil" onClick={() => setOpen(uit ? null : a.id)}>{uit ? "Minder" : "Meer"}</Knop>}
-                  {a.bron === "docent" && <>
+                  {a.bron === "docent" && weg !== a.id && <>
                     <Knop soort="stil" onClick={() => { setBezig(a); setFormulier(true); }}>Bewerken</Knop>
-                    <Knop soort="stil" onClick={() => { verwijder(a.id); if (bezig?.id === a.id) sluitFormulier(); }}>Verwijderen</Knop>
+                    <Knop soort="stil" onClick={() => setWeg(a.id)}>Verwijderen</Knop>
                   </>}
                 </>}>
                   {uit && a.toelichting && <p className="mt-2 text-ink-soft">{a.toelichting}</p>}
+                  {weg === a.id && (
+                    <BevestigWeg tekst={`"${a.titel}" verdwijnt dan van de kaart.${naVerwijderen ? ` ${naVerwijderen}` : ""}`}
+                      ja="Ja, verwijder" onJa={() => { verwijder(a.id); setWeg(null); if (bezig?.id === a.id) sluitFormulier(); }} onNee={() => setWeg(null)} />
+                  )}
                 </LijstRegel>
               );
             })}
@@ -78,7 +85,7 @@ export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, onS
                 key={bezig?.id ?? "nieuw"}
                 kop={bezig ? "Les bewerken" : "Les toevoegen"}
                 begin={bezig ?? undefined} bewerken={!!bezig}
-                naam={naam} kolomId={kolom.id} toonCodes
+                naam={naam} naamVast={naamVast} kolomId={kolom.id} toonCodes
                 onOpslaan={(v) => { if (bezig) bewerk(bezig.id, v); else voegToe(kolom.id, v); sluitFormulier(); }}
                 onAnnuleer={sluitFormulier}
               />

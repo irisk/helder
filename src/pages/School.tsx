@@ -8,6 +8,7 @@ import { CollegaBeheer } from "../school/CollegaBeheer";
 import { haalLeden, haalSchool, type Lid } from "../school/data";
 import { MijnGroep } from "../school/MijnGroep";
 import { MijnVak } from "../school/MijnVak";
+import { Overzicht } from "../school/Overzicht";
 import { leesOpzet, naarSchoolConfig, plekTekst, type SchoolOpzet } from "../school/opzet";
 import { OpzetOverzicht } from "../school/OpzetOverzicht";
 import { Welkom, WelkomDocent } from "../school/Welkom";
@@ -16,9 +17,10 @@ import { InlogKader } from "./Inloggen";
 /* Het ingelogde deel: /school/:schoolId. Hier kom je na het inloggen.
    Coördinator: Welkom (eerste keer), Opzet, Collega's, en Mijn vak (VO) of Mijn groep (PO).
    Docent: Welkom (eerste keer), dan Mijn vak (VO) of Mijn groep (PO). Beide heten intern "mijnvak".
+   Iedereen: Kaart en Leerlijn, met de gegevens van de hele school.
    De kaart met echte gegevens komt daarna. */
 
-type Scherm = "welkom" | "opzet" | "collegas" | "mijnvak";
+type Scherm = "welkom" | "opzet" | "collegas" | "mijnvak" | "kaart" | "leerlijn";
 
 // Of de welkomstpagina al gezien is, per persoon, school en apparaat. Bewust niet in de database: dat is voor de pilot genoeg.
 const welkomSleutel = (userId: string, schoolId: string) => `helder-welkom-${userId}-${schoolId}`;
@@ -112,9 +114,8 @@ export function School() {
   };
   const coordinator = lid.rol === "coordinator";
   const vo = geladen?.opzet?.sector === "vo";
-  const tabs: [Scherm, string][] = coordinator
-    ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ["mijnvak", vo ? "Mijn vak" : "Mijn groep"]]
-    : [];
+  const eigen: [Scherm, string][] = [["mijnvak", vo ? "Mijn vak" : "Mijn groep"], ["kaart", "Kaart"], ["leerlijn", "Leerlijn"]];
+  const tabs: [Scherm, string][] = coordinator ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ...eigen] : eigen;
 
   const inhoud = () => {
     if (!geladen) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
@@ -131,13 +132,14 @@ export function School() {
     if (scherm === "collegas" && coordinator) {
       return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />;
     }
+    if (scherm === "kaart" || scherm === "leerlijn") return <Overzicht schoolId={lid.schoolId} mijnNaam={lid.naam} scherm={scherm} perGroep={!vo} />;
     if (!vo) return <MijnGroep schoolId={lid.schoolId} mijnNaam={lid.naam} mijnJaren={lid.jaren} />;
     return <MijnVak schoolId={lid.schoolId} mijnNaam={lid.naam} mijnKolommen={lid.kolommen} />;
   };
 
   const pagina = (
     <div className="min-h-screen">
-      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={scherm === "mijnvak" && !!geladen?.config} />
+      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={["mijnvak", "kaart", "leerlijn"].includes(scherm) && !!geladen?.config} />
       {inhoud()}
     </div>
   );

@@ -89,6 +89,9 @@ export function useLessen(schoolId: string, mijnNaam: string) {
       schrijf(() => db.from("activiteiten").update(naarRij(v)).eq("id", id)),
     beantwoord: (sleutel: string, waarde: MethodeAntwoord["waarde"]) =>
       schrijf(() => db.from("methode_antwoorden").upsert({ school_id: schoolId, sleutel, waarde })),
+    // Mag iedereen van de school; de log (`wijzigingen`) bewaart de hele les, dus Iris kan hem terugzetten.
+    verwijder: (id: string) =>
+      schrijf(() => db.from("activiteiten").delete().eq("id", id)),
     bevestig: (leergebiedId: string, kolom: string) =>
       schrijf(() => db.from("bevestigingen").insert({ school_id: schoolId, leergebied_id: leergebiedId, kolom })),
     bevestigGroep: (leergebiedId: string, jaar: number) =>

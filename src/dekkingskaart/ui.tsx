@@ -84,6 +84,20 @@ export function TabKnop({ children, aan, onClick }: { children: ReactNode; aan: 
   );
 }
 
+// Eerst zeggen wat er gebeurt, dan pas doen. Voor alles wat iets weghaalt: een les, een collega,
+// een uitnodiging. Staat onder de regel waar de knop stond, niet in een pop-up.
+export function BevestigWeg({ tekst, ja, onJa, onNee }: { tekst: ReactNode; ja: string; onJa: () => void; onNee: () => void }) {
+  return (
+    <div role="group" aria-label={ja} className="mt-3 space-y-3">
+      <p>{tekst}</p>
+      <div className="flex flex-wrap gap-2">
+        <Knop onClick={onJa}>{ja}</Knop>
+        <Knop soort="stil" onClick={onNee}>Annuleren</Knop>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- formulier ---------- */
 
 const veldKlas = "h-10 w-full rounded-veld border border-field bg-surface px-3 font-normal text-ink placeholder:text-ink-soft";
