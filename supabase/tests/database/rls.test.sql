@@ -2,7 +2,7 @@
 -- Alles gebeurt in één transactie die aan het eind wordt teruggedraaid.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(34);
 
 -- ---------- opzet (als postgres, zonder RLS) ----------
 insert into auth.users (id, email) values
@@ -40,6 +40,22 @@ select is(
   (select count(*)::int from pg_tables t where schemaname = 'public'
      and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename)), 0,
   'elke tabel in public heeft minstens één policy');
+
+-- ---------- 1b. rechten (GRANT): anoniem niets, ingelogd precies de lijst ----------
+-- Vangt een nieuwe tabel die automatisch voor de API is opengezet.
+select is(
+  (select count(*)::int from pg_tables t, unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p
+     where t.schemaname = 'public' and has_table_privilege('anon', format('public.%I', t.tablename), p)), 0,
+  'anon heeft op geen enkele tabel rechten');
+select is(
+  (select string_agg(t.tablename::text || ':' || p, ', ' order by t.tablename::text collate "C", p collate "C")
+     from pg_tables t, unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p
+     where t.schemaname = 'public' and has_table_privilege('authenticated', format('public.%I', t.tablename), p)),
+  'activiteiten:DELETE, activiteiten:INSERT, activiteiten:SELECT, activiteiten:UPDATE, besturen:SELECT, '
+  'bevestigingen:INSERT, bevestigingen:SELECT, leden:DELETE, leden:INSERT, leden:SELECT, leden:UPDATE, '
+  'methode_antwoorden:DELETE, methode_antwoorden:INSERT, methode_antwoorden:SELECT, methode_antwoorden:UPDATE, '
+  'scholen:SELECT, wijzigingen:SELECT',
+  'ingelogd heeft precies de bedoelde rechten, niets meer');
 
 -- ---------- 2. anoniem ziet niets ----------
 set local role anon;

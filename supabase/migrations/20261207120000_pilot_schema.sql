@@ -164,14 +164,19 @@ create trigger log after insert or update or delete on public.methode_antwoorden
 create trigger log after insert or update or delete on public.leden for each row execute function privaat.log();
 
 -- ---------- rechten ----------
--- Anoniem: niets. Supabase geeft standaard rechten aan `anon`; die halen we expliciet weg.
-revoke all on all tables in schema public from anon;
-revoke all on all sequences in schema public from anon;
-alter default privileges in schema public revoke all on tables from anon;
+-- Twee muren: GRANT bepaalt welke tabellen een rol überhaupt mag aanraken, RLS welke rijen.
+-- Supabase kan nieuwe tabellen automatisch openzetten voor de API (projectinstelling). Daar
+-- vertrouwen we niet op: eerst alles weg, dan precies teruggeven wat nodig is. Zo werkt deze
+-- migratie hetzelfde, hoe het project ook is ingesteld. De test controleert de uitkomst.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
 
--- Wat niemand via de app mag, halen we ook als recht weg (RLS is de tweede muur).
-revoke insert, update, delete on public.besturen, public.scholen, public.wijzigingen from authenticated;
-revoke update, delete on public.bevestigingen from authenticated;
+-- Anoniem krijgt niets. Ingelogd:
+grant select on public.besturen, public.scholen, public.wijzigingen to authenticated;
+grant select, insert on public.bevestigingen to authenticated;
+grant select, insert, update, delete on public.leden, public.activiteiten, public.methode_antwoorden to authenticated;
 
 alter table public.besturen enable row level security;
 alter table public.scholen enable row level security;
