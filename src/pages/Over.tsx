@@ -52,6 +52,7 @@ export function Over() {
             <li className="px-4 py-3">Het knelpunt zit bij docenten: tijd, en of ze zich er klaar voor voelen.</li>
             <li className="px-4 py-3">Niemand heeft overzicht. Scholen weten niet goed welke kerndoelen al aan bod komen, in welk vak en in welk leerjaar.</li>
           </ul>
+          <p className="mt-3"><Link to="/lagen" className="font-semibold text-action hover:text-action-deep">Zo denk ik dat het onderwijs rond de kerndoelen in elkaar zit</Link></p>
         </section>
 
         <section className="pb-12">
