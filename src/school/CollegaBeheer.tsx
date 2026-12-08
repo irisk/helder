@@ -3,7 +3,8 @@ import { BevestigWeg, Keuze, Knop, knopKlas, Veld } from "../dekkingskaart/ui";
 import { haalLeden, haalUitnodigingen, nodigUit, trekIn, verwijderLid, wijzigLid, type Lid, type Uitnodiging } from "./data";
 import { plekTekst, type SchoolOpzet } from "./opzet";
 
-/* Collega's van een echte school: wie er al in staat, wie is uitgenodigd, en iemand toevoegen.
+/* Collega's van een echte school: één lijst, met wie er al in staat en wie is uitgenodigd, en iemand toevoegen.
+   Het bericht om te sturen opent onder de regel waar het bij hoort, niet bovenaan (Iris, 8 dec).
    Toevoegen gaat altijd via een uitnodiging; de database maakt er een lid van zodra iemand inlogt.
    Helder mailt collega's niet zelf: de coördinator stuurt het bericht, want dat komt van iemand
    die ze kennen. */
@@ -21,8 +22,8 @@ function PlekKeuze({ opzet, plek, setPlek }: { opzet: SchoolOpzet; plek: Plek; s
         <div className="font-semibold">{po ? "Groep" : "Vakken"}</div>
         <div role="group" aria-label={po ? "Groep" : "Vakken"} className="mt-1.5 flex flex-wrap gap-2">
           {po
-            ? opzet.jaren.map((j) => <Keuze key={j} meer aan={plek.jaren.includes(j)} onClick={() => setPlek({ ...plek, jaren: wissel(plek.jaren, j) })}>{`${opzet.jaarLabel} ${j}`}</Keuze>)
-            : opzet.kolommen.map((k) => <Keuze key={k.id} meer aan={plek.kolommen.includes(k.id)} onClick={() => setPlek({ ...plek, kolommen: wissel(plek.kolommen, k.id) })}>{k.naam}</Keuze>)}
+            ? opzet.jaren.map((j) => <Keuze key={j} aan={plek.jaren.includes(j)} onClick={() => setPlek({ ...plek, jaren: wissel(plek.jaren, j) })}>{`${opzet.jaarLabel} ${j}`}</Keuze>)
+            : opzet.kolommen.map((k) => <Keuze key={k.id} aan={plek.kolommen.includes(k.id)} onClick={() => setPlek({ ...plek, kolommen: wissel(plek.kolommen, k.id) })}>{k.naam}</Keuze>)}
         </div>
       </div>
       <label className="flex items-center gap-2">
@@ -44,6 +45,7 @@ Het kost je een paar minuten: je ziet wat er voor ${po ? "jouw groep" : "jouw va
 ${van}`;
 }
 
+// Het bericht om te sturen, onder de regel van die collega. Geen eigen kaart: het hoort bij de regel.
 function Bericht({ tekst, onSluit }: { tekst: string; onSluit: () => void }) {
   const [stand, setStand] = useState<"klaar" | "gekopieerd" | "zelf">("klaar");
   const blok = useRef<HTMLPreElement>(null);
@@ -62,20 +64,19 @@ function Bericht({ tekst, onSluit }: { tekst: string; onSluit: () => void }) {
     }
   };
   return (
-    <section className="rounded-kaart border border-line bg-surface p-4">
-      <h2 className="text-kop">Stuur dit bericht</h2>
-      <p className="mt-1 text-ink-soft">Helder mailt je collega niet zelf. Stuur dit via Teams, mail of hoe jullie elkaar meestal bereiken. Pas het gerust aan.</p>
-      <pre ref={blok} className="mt-3 whitespace-pre-wrap rounded-veld border border-line-soft bg-ground p-3 font-figtree">{tekst}</pre>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+    <div className="mt-3 space-y-3">
+      <p className="text-ink-soft">Helder mailt je collega niet zelf. Stuur dit bericht via Teams, mail of hoe jullie elkaar meestal bereiken. Pas het gerust aan.</p>
+      <pre ref={blok} className="whitespace-pre-wrap break-words rounded-veld border border-line p-3 font-figtree">{tekst}</pre>
+      <div className="flex flex-wrap items-center gap-2">
         <Knop onClick={kopieer}>{stand === "gekopieerd" ? "Gekopieerd" : "Kopieer bericht"}</Knop>
         <Knop soort="stil" onClick={onSluit}>Sluiten</Knop>
       </div>
-      {stand === "zelf" && <p role="status" className="mt-2">Kopiëren lukte niet vanzelf. De tekst is geselecteerd: druk op Ctrl+C (op een Mac Cmd+C).</p>}
-    </section>
+      {stand === "zelf" && <p role="status">Kopiëren lukte niet vanzelf. De tekst is geselecteerd: druk op Ctrl+C (op een Mac Cmd+C).</p>}
+    </div>
   );
 }
 
-function Toevoegen({ opzet, schoolId, onKlaar }: { opzet: SchoolOpzet; schoolId: string; onKlaar: (u: { naam: string; email: string }) => void }) {
+function Toevoegen({ opzet, schoolId, onKlaar, onAnnuleer }: { opzet: SchoolOpzet; schoolId: string; onKlaar: (u: { naam: string; email: string }) => void; onAnnuleer: () => void }) {
   const [naam, setNaam] = useState("");
   const [email, setEmail] = useState("");
   const [plek, setPlek] = useState<Plek>({ rol: "docent", kolommen: [], jaren: [] });
@@ -102,7 +103,10 @@ function Toevoegen({ opzet, schoolId, onKlaar }: { opzet: SchoolOpzet; schoolId:
       <PlekKeuze opzet={opzet} plek={plek} setPlek={setPlek} />
       <p className="text-klein text-ink-soft">Je kunt dit later nog aanpassen.</p>
       {fout && <p role="alert">{fout}</p>}
-      <button type="submit" disabled={bezig} className={`${knopKlas("hoofd")} disabled:opacity-60`}>{bezig ? "Bezig…" : "Toevoegen"}</button>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={bezig} className={`${knopKlas("hoofd")} disabled:opacity-60`}>{bezig ? "Bezig…" : "Toevoegen"}</button>
+        <Knop soort="stil" onClick={onAnnuleer}>Annuleren</Knop>
+      </div>
     </form>
   );
 }
@@ -158,7 +162,7 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, gelukt, onEigenWi
   const [leden, setLeden] = useState<Lid[] | null>(null);
   const [uitnodigingen, setUitnodigingen] = useState<Uitnodiging[]>([]);
   const [toevoegen, setToevoegen] = useState(false);
-  const [berichtTekst, setBerichtTekst] = useState<string | null>(null);
+  const [berichtVoor, setBerichtVoor] = useState<string | null>(null); // e-mailadres van de uitnodiging
   const [fout, setFout] = useState<string | null>(null);
   const po = opzet.sector === "po";
 
@@ -176,6 +180,9 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, gelukt, onEigenWi
     onEigenWijziging(); // je eigen rol kan veranderd zijn
   };
 
+  // Eén lijst: jij eerst, dan wie er al in staat, dan wie is uitgenodigd.
+  const gesorteerd = leden && [...leden].sort((a, b) => Number(b.userId === ikId) - Number(a.userId === ikId) || a.naam.localeCompare(b.naam));
+
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
       {gelukt && <p role="status" className="mb-4">{gelukt}</p>}
@@ -183,62 +190,56 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, gelukt, onEigenWi
       <p className="mt-2">Voeg de collega's toe die meedoen. Zij zien daarna alleen deze school.</p>
 
       <div className="mt-5 space-y-5">
-        {berichtTekst && <Bericht tekst={berichtTekst} onSluit={() => setBerichtTekst(null)} />}
-
-        {toevoegen ? (
-          <Toevoegen opzet={opzet} schoolId={schoolId} onKlaar={(u) => { setToevoegen(false); setBerichtTekst(bericht(u, po, ikNaam)); laad(); }} />
+        {gesorteerd === null ? (
+          <p className="text-ink-soft">Even laden…</p>
         ) : (
-          <Knop onClick={() => { setToevoegen(true); setBerichtTekst(null); }}>Collega toevoegen</Knop>
-        )}
-
-        {uitnodigingen.length > 0 && (
-          <section>
-            <h2 className="text-kop">Uitgenodigd, nog niet ingelogd</h2>
-            <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-              {uitnodigingen.map((u) => (
-                <UitnodigingRegel key={u.id} u={u} opzet={opzet}
-                  onBericht={() => { setToevoegen(false); setBerichtTekst(bericht(u, po, ikNaam)); }}
-                  onIntrekken={async () => { const f = await trekIn(u.id); setFout(f); laad(); }} />
-              ))}
-            </div>
-            <p className="mt-2 text-klein text-ink-soft">Iets aanpassen? Trek de uitnodiging in en voeg je collega opnieuw toe.</p>
-          </section>
+          <div className="divide-y divide-line-soft rounded-kaart border border-line bg-surface">
+            {gesorteerd.map((l) => <LidRegel key={`${l.userId}-${l.rol}-${l.kolommen}-${l.jaren}`} lid={l} ik={l.userId === ikId} opzet={opzet} schoolId={schoolId} onWijziging={naWijziging} />)}
+            {uitnodigingen.map((u) => (
+              <UitnodigingRegel key={u.id} u={u} opzet={opzet}
+                bericht={berichtVoor === u.email ? bericht(u, po, ikNaam) : null}
+                onBericht={() => { setToevoegen(false); setBerichtVoor(u.email); }}
+                onSluitBericht={() => setBerichtVoor(null)}
+                onIntrekken={async () => { const f = await trekIn(u.id); setFout(f); setBerichtVoor(null); laad(); }} />
+            ))}
+          </div>
         )}
         {fout && <p role="alert">{fout}</p>}
 
-        <section>
-          <h2 className="text-kop">In Helder</h2>
-          {leden === null ? (
-            <p className="mt-2 text-ink-soft">Even laden…</p>
-          ) : (
-            <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-              {leden.map((l) => <LidRegel key={`${l.userId}-${l.rol}-${l.kolommen}-${l.jaren}`} lid={l} ik={l.userId === ikId} opzet={opzet} schoolId={schoolId} onWijziging={naWijziging} />)}
-            </div>
-          )}
-        </section>
+        {toevoegen ? (
+          <Toevoegen opzet={opzet} schoolId={schoolId} onAnnuleer={() => setToevoegen(false)}
+            onKlaar={(u) => { setToevoegen(false); setBerichtVoor(u.email); laad(); }} />
+        ) : (
+          // Eén hoofdknop tegelijk: staat er een bericht open, dan is kopiëren de hoofdactie.
+          <Knop soort={berichtVoor ? "tweede" : "hoofd"} onClick={() => { setToevoegen(true); setBerichtVoor(null); }}>Collega toevoegen</Knop>
+        )}
       </div>
     </main>
   );
 }
 
-function UitnodigingRegel({ u, opzet, onBericht, onIntrekken }: { u: Uitnodiging; opzet: SchoolOpzet; onBericht: () => void; onIntrekken: () => void }) {
+function UitnodigingRegel({ u, opzet, bericht, onBericht, onSluitBericht, onIntrekken }: {
+  u: Uitnodiging; opzet: SchoolOpzet; bericht: string | null;
+  onBericht: () => void; onSluitBericht: () => void; onIntrekken: () => void;
+}) {
   const [zeker, setZeker] = useState(false);
   return (
     <div className="px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-[240px]">
           <div className="font-semibold">{u.naam}</div>
-          <div className="text-klein text-ink-soft">{[u.email, u.rol === "coordinator" ? "coördinator" : "", plekTekst(opzet, u.kolommen, u.jaren)].filter(Boolean).join(", ")}</div>
+          <div className="text-klein text-ink-soft">{["Uitgenodigd, nog niet ingelogd", u.email, u.rol === "coordinator" ? "coördinator" : "", plekTekst(opzet, u.kolommen, u.jaren)].filter(Boolean).join(", ")}</div>
         </div>
-        {!zeker && (
+        {!zeker && !bericht && (
           <div className="flex shrink-0 items-center gap-2">
             <Knop soort="stil" onClick={onBericht}>Bericht</Knop>
             <Knop soort="stil" onClick={() => setZeker(true)}>Intrekken</Knop>
           </div>
         )}
       </div>
+      {bericht && <Bericht tekst={bericht} onSluit={onSluitBericht} />}
       {zeker && (
-        <BevestigWeg tekst={`${u.naam} kan dan niet meer inloggen met deze uitnodiging. Je kunt later opnieuw uitnodigen.`}
+        <BevestigWeg tekst={`${u.naam} kan dan niet meer inloggen met deze uitnodiging. Wil je iets aanpassen, nodig daarna opnieuw uit.`}
           ja="Ja, trek in" onJa={onIntrekken} onNee={() => setZeker(false)} />
       )}
     </div>

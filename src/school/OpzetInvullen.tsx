@@ -132,7 +132,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
                 {!nieuw && "Klik om aan of uit te zetten."}
               </p>
               <div role="group" aria-label={vo ? "Leerjaren" : "Groepen"} className="mt-2 flex flex-wrap gap-2">
-                {ALLE_JAREN[sector].map((j) => <Keuze key={j} meer aan={jaren.includes(j)} onClick={() => setJaren(wissel(jaren, j))}>{jaarWoord} {j}</Keuze>)}
+                {ALLE_JAREN[sector].map((j) => <Keuze key={j} aan={jaren.includes(j)} onClick={() => setJaren(wissel(jaren, j))}>{jaarWoord} {j}</Keuze>)}
               </div>
             </section>
 
@@ -140,7 +140,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
               <h2 className="text-kop">Welke leergebieden?</h2>
               <p className="mt-1 text-ink-soft">De kerndoelen waar jullie naar kijken. Je kunt tussen de twee wisselen op de kaart.</p>
               <div role="group" aria-label="Leergebieden" className="mt-2 flex flex-wrap gap-2">
-                {LEERGEBIEDEN[sector].map((l) => <Keuze key={l.id} meer aan={leergebieden.includes(l.id)} onClick={() => setLeergebieden(wissel(leergebieden, l.id))}>{l.naam}</Keuze>)}
+                {LEERGEBIEDEN[sector].map((l) => <Keuze key={l.id} aan={leergebieden.includes(l.id)} onClick={() => setLeergebieden(wissel(leergebieden, l.id))}>{l.naam}</Keuze>)}
               </div>
             </section>
 
@@ -148,7 +148,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
               <h2 className="text-kop">{vo ? "Welke vakken doen mee?" : "Welke vakgebieden doen mee?"}</h2>
               <p className="mt-1 text-ink-soft">Dit worden de kolommen op de kaart. Klik aan wat jullie hebben. Staat het er niet bij, voeg het dan toe.</p>
               <div role="group" aria-label={vo ? "Vakken" : "Vakgebieden"} className="mt-2 flex flex-wrap gap-2">
-                {chips.map((n) => <Keuze key={sleutel(n)} meer aan={vakken.some((v) => sleutel(v.naam) === sleutel(n))} onClick={() => wisselVak(n)}>{n}</Keuze>)}
+                {chips.map((n) => <Keuze key={sleutel(n)} aan={vakken.some((v) => sleutel(v.naam) === sleutel(n))} onClick={() => wisselVak(n)}>{n}</Keuze>)}
               </div>
               <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); voegVakToe(eigen); setEigen(""); }}>
                 <div className="min-w-0 flex-1"><Veld label={`Ander ${vakWoord}`} value={eigen} onChange={setEigen} /></div>

@@ -75,7 +75,7 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
         <div className="mb-1.5 font-semibold">Gaat over</div>
         <div className="flex flex-wrap gap-2">
           {onderdelen.map((o) => (
-            <Keuze key={o.code} meer aan={codes.includes(o.code)} onClick={() => kiesCode(o.code)} titel={o.titel}>
+            <Keuze key={o.code} aan={codes.includes(o.code)} onClick={() => kiesCode(o.code)} titel={o.titel}>
               {toonCodes && <span className="text-klein">{o.code} </span>}{o.titel}
             </Keuze>
           ))}
@@ -94,7 +94,7 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
             <div key={o.code}>
               <div className="mb-1.5 font-semibold">Welk subdoel van {o.titel.toLowerCase()}? (optioneel)</div>
               <div className="flex flex-wrap gap-2">
-                {o.subdoelen!.map((s) => <Keuze key={s.code} meer aan={subdoelen.includes(s.code)} onClick={() => setSubdoelen((l) => wissel(l, s.code))} titel={s.volledig}>{s.titel}</Keuze>)}
+                {o.subdoelen!.map((s) => <Keuze key={s.code} aan={subdoelen.includes(s.code)} onClick={() => setSubdoelen((l) => wissel(l, s.code))} titel={s.volledig}>{s.titel}</Keuze>)}
               </div>
             </div>
           ))}
