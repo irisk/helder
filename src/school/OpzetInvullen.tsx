@@ -161,7 +161,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
       {fout && <p role="alert" className="mt-6">{fout}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" onClick={opslaan} disabled={bezig} className={`${knopKlas("hoofd")} disabled:opacity-60`}>
-          {bezig ? "Bezig…" : nieuw ? "Opslaan, dan collega's toevoegen" : "Opslaan"}
+          {bezig ? "Bezig…" : "Opslaan"}
         </button>
         {onAnnuleer && <Knop soort="stil" onClick={onAnnuleer}>Annuleren</Knop>}
       </div>

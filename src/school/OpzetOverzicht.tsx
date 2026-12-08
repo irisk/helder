@@ -13,10 +13,11 @@ function Regel({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export function OpzetOverzicht({ opzet, onAanpassen, onVerder }: { opzet: SchoolOpzet; onAanpassen: () => void; onVerder: () => void }) {
+export function OpzetOverzicht({ opzet, gelukt, onAanpassen, onVerder }: { opzet: SchoolOpzet; gelukt?: string | null; onAanpassen: () => void; onVerder: () => void }) {
   const hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
+      {gelukt && <p role="status" className="mb-4">{gelukt}</p>}
       <h1 className="text-titel">De opzet van je school</h1>
       <p className="mt-2">Hierop zijn de kaart en de schermen van je collega's gebouwd.</p>
       <div className="mt-5 divide-y divide-line-soft rounded-kaart border border-line bg-surface">

@@ -154,7 +154,7 @@ function LidRegel({ lid, ik, opzet, schoolId, onWijziging }: { lid: Lid; ik: boo
   );
 }
 
-export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, onEigenWijziging }: { schoolId: string; opzet: SchoolOpzet; ikId: string; ikNaam: string; onEigenWijziging: () => void }) {
+export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, gelukt, onEigenWijziging }: { schoolId: string; opzet: SchoolOpzet; ikId: string; ikNaam: string; gelukt?: string | null; onEigenWijziging: () => void }) {
   const [leden, setLeden] = useState<Lid[] | null>(null);
   const [uitnodigingen, setUitnodigingen] = useState<Uitnodiging[]>([]);
   const [toevoegen, setToevoegen] = useState(false);
@@ -178,6 +178,7 @@ export function CollegaBeheer({ schoolId, opzet, ikId, ikNaam, onEigenWijziging 
 
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
+      {gelukt && <p role="status" className="mb-4">{gelukt}</p>}
       <h1 className="text-titel">Collega's</h1>
       <p className="mt-2">Voeg de collega's toe die meedoen. Zij zien daarna alleen deze school.</p>
 

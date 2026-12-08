@@ -87,6 +87,8 @@ export function School() {
   const [scherm, setScherm] = useState<Scherm>("opzet");
   const [bewerken, setBewerken] = useState(false); // de opzet aanpassen
   const [versie, setVersie] = useState(0); // na opslaan opnieuw ophalen
+  // Bevestiging na opslaan, op het scherm waar je daarna bent. Weg zodra je verder klikt.
+  const [gelukt, setGelukt] = useState<string | null>(null);
 
   const lid = lidmaatschappen.find((l) => l.schoolId === schoolId);
   const userId = sessie?.user.id;
@@ -121,6 +123,7 @@ export function School() {
   const kies = (s: Scherm) => {
     if (s !== "welkom" && userId) localStorage.setItem(welkomSleutel(userId, lid.schoolId), "gezien");
     setScherm(s);
+    setGelukt(null);
   };
   const coordinator = lid.rol === "coordinator";
   const vo = geladen?.opzet?.sector === "vo";
@@ -134,6 +137,7 @@ export function School() {
     setVersie((v) => v + 1);
     herlaad(); // de schoolnaam in de balk komt uit de sessie
     if (nieuw) kies("collegas");
+    setGelukt(nieuw ? "De opzet staat." : "De opzet is bijgewerkt.");
   };
 
   const inhoud = () => {
@@ -150,10 +154,10 @@ export function School() {
     }
     if (scherm === "opzet" && coordinator) {
       if (bewerken) return <OpzetInvullen schoolId={lid.schoolId} schoolNaam={lid.school} opzet={opzet} onKlaar={() => opgeslagen(false)} onAnnuleer={() => setBewerken(false)} />;
-      return <OpzetOverzicht opzet={opzet} onAanpassen={() => setBewerken(true)} onVerder={() => kies("collegas")} />;
+      return <OpzetOverzicht opzet={opzet} gelukt={gelukt} onAanpassen={() => { setGelukt(null); setBewerken(true); }} onVerder={() => kies("collegas")} />;
     }
     if (scherm === "collegas" && coordinator) {
-      return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />;
+      return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} gelukt={gelukt} onEigenWijziging={herlaad} />;
     }
     if (scherm === "kaart" || scherm === "leerlijn") return <Overzicht schoolId={lid.schoolId} mijnNaam={lid.naam} scherm={scherm} perGroep={!vo} />;
     if (!vo) return <MijnGroep schoolId={lid.schoolId} mijnNaam={lid.naam} mijnJaren={lid.jaren} />;
