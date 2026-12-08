@@ -1,9 +1,11 @@
 import type { Kerndoel, Leergebied } from "./types";
 
+const s = (code: string, titel: string, volledig: string) => ({ code, titel, volledig });
+
 /* De kerndoelen digitale geletterdheid uit de SLO-kerndoelenboeken 2025, tweede druk.
    Zelfde onderdelen, andere nummers: VO 21-23, PO 22-24.
    Subdoelen: de "Het gaat hierbij om"-regels, zonder de aanvulling havo-vwo. De korte
-   namen zijn van ons, niet van de SLO. PO heeft ze nog niet: de rijen klappen daar niet uit. */
+   namen zijn van ons, niet van de SLO. PO sinds 8 dec ook, uit het PO-boek (pagina 54-57). */
 
 export const KERNDOELEN_VO: Kerndoel[] = [
   { nummer: 21, naam: "Praktische kennis en vaardigheden", lens: "kundig", onderdelen: [
@@ -25,19 +27,71 @@ export const KERNDOELEN_VO: Kerndoel[] = [
 
 export const KERNDOELEN_PO: Kerndoel[] = [
   { nummer: 22, naam: "Praktische kennis en vaardigheden", onderdelen: [
-    { code: "22A", titel: "Digitale systemen" },
-    { code: "22B", titel: "Digitale media en informatie" },
-    { code: "22C", titel: "Data" },
-    { code: "22D", titel: "Artificiële intelligentie" },
+    { code: "22A", titel: "Digitale systemen", subdoelen: [
+      s("22A.1", "Onderdelen en werking", "beschrijven van de onderdelen en de werking van digitale systemen in termen van invoer-verwerking-uitvoer"),
+      s("22A.2", "Software gebruiken", "gebruiken van de basale mogelijkheden van software voor communicatie, samenwerken, tekenen, rekenen, tekstverwerken, presenteren en beeld-, geluid- en videobewerken"),
+      s("22A.3", "Bestanden beheren", "beheren van bestanden in digitale omgevingen: gestructureerd ordenen, opslaan en opvragen"),
+      s("22A.4", "Systemen om je heen herkennen", "herkennen van digitale systemen in de eigen omgeving"),
+      s("22A.5", "Onderhouden en problemen oplossen", "onderhouden en aanpassen van digitale systemen en het oplossen van problemen daarmee"),
+    ] },
+    { code: "22B", titel: "Digitale media en informatie", subdoelen: [
+      s("22B.1", "Media en bronnen in kaart", "in kaart brengen van diverse media en bronnen, hun betrouwbaarheid en bruikbaarheid"),
+      s("22B.2", "Zoekstrategie", "hanteren van een geschikte zoekstrategie, zoekhulpmiddel en zoekopdracht"),
+      s("22B.3", "Informatie beoordelen", "beoordelen van aangeboden en gevonden informatie op betrouwbaarheid en bruikbaarheid"),
+      s("22B.4", "Hoe media aandacht trekken", "beschrijven hoe makers van digitale media de aandacht van gebruikers trekken, vasthouden en beïnvloeden met kleurende en sturende technieken"),
+      s("22B.5", "Wat zoekresultaten bepaalt", "benoemen van factoren die het aanbod en de zichtbaarheid van zoekresultaten beïnvloeden"),
+    ] },
+    { code: "22C", titel: "Data", subdoelen: [
+      s("22C.1", "Van data naar informatie", "beschrijven hoe uit data informatie gehaald wordt door doelgericht verzamelen, structuren en verwerken van data"),
+      s("22C.2", "Kwaliteit van een dataset", "begrip tonen hoe de resultaten van dataverwerking afhankelijk zijn van de herkomst, juistheid en volledigheid van de gebruikte dataset"),
+      s("22C.3", "Vraag beantwoorden met data", "beantwoorden van een vraag met behulp van een dataset"),
+      s("22C.4", "Data om je heen", "beschrijven van het gebruik van data in de eigen omgeving"),
+      s("22C.5", "Je eigen datasporen", "reflecteren op het feit dat de gebruiker van digitale technologie bewust en onbewust data achterlaat en dat die door anderen gebruikt kunnen worden"),
+    ] },
+    { code: "22D", titel: "Artificiële intelligentie", subdoelen: [
+      s("22D.1", "Onderdelen van een AI-systeem", "beschrijven van elementen van een AI-systeem"),
+      s("22D.2", "AI en menselijk gedrag", "beschrijven hoe het gedrag van AI-systemen lijkt op menselijk gedrag"),
+      s("22D.3", "AI om je heen herkennen", "herkennen van veelvoorkomende AI-systemen en hun toepassingen in de eigen omgeving"),
+      s("22D.4", "Verantwoord werken met AI", "verantwoord interacteren met een AI-systeem"),
+    ] },
   ]},
   { nummer: 23, naam: "Ontwerpen en maken", onderdelen: [
-    { code: "23A", titel: "Creëren met digitale technologie" },
-    { code: "23B", titel: "Programmeren" },
+    { code: "23A", titel: "Creëren met digitale technologie", subdoelen: [
+      s("23A.1", "Experimenteren om je uit te drukken", "experimenteren met digitale middelen om gedachten, ideeën of gevoelens uit te drukken"),
+      s("23A.2", "Een boodschap overbrengen", "delen van informatie en overbrengen van een boodschap"),
+      s("23A.3", "Computationeel denken bij ontwerpen", "gebruiken van computationele denkstrategieën bij het ontwerpen van een digitaal product"),
+      s("23A.4", "Ontwerpen in stappen", "ontwerpen van een digitaal product aan de hand van ontwerpeisen in een iteratief proces"),
+      s("23A.5", "Auteursrecht en bronnen", "rekening houden met auteursrechten, licenties en bron- en naamsvermelding bij het creëren van digitale producten"),
+    ] },
+    { code: "23B", titel: "Programmeren", subdoelen: [
+      s("23B.1", "Experimenteren met code", "experimenteren met code"),
+      s("23B.2", "Taak en doel van een programma", "beschrijven van de taak en het doel van een computerprogramma"),
+      s("23B.3", "Een algoritme ontwerpen", "ontwerpen en schematisch weergeven van het algoritme behorende bij een taak"),
+      s("23B.4", "Programmeerconcepten", "gebruikmaken van programmeerconcepten: invoer en uitvoer, variabelen, operatoren, herhaling en controlestructuren"),
+      s("23B.5", "Testen en bijstellen", "testen en bijstellen van een eigen computerprogramma of een computerprogramma van anderen"),
+    ] },
   ]},
   { nummer: 24, naam: "De gedigitaliseerde wereld", onderdelen: [
-    { code: "24A", titel: "Veiligheid en privacy" },
-    { code: "24B", titel: "Digitale technologie, jezelf en de ander" },
-    { code: "24C", titel: "Digitale technologie, samenleving en wereld" },
+    { code: "24A", titel: "Veiligheid en privacy", subdoelen: [
+      s("24A.1", "Veiligheidsrisico's herkennen", "herkennen van veiligheidsrisico’s bij het gebruik van digitale systemen en data"),
+      s("24A.2", "Veilig gebruiken", "veilig gebruiken van digitale systemen, data en informatie"),
+      s("24A.3", "Technische maatregelen", "nemen van passende technische maatregelen om digitale systemen, data en informatie te beschermen"),
+      s("24A.4", "Wat deel je, van jezelf en anderen", "wegen van dilemma’s bij het delen van zowel eigen persoonsgegevens, data, informatie en digitale content als die van anderen"),
+      s("24A.5", "Omgaan met ongepast gedrag online", "adequaat omgaan met ongepaste content, ongepast gedrag en veiligheidsrisico’s in digitale omgevingen"),
+    ] },
+    { code: "24B", titel: "Digitale technologie, jezelf en de ander", subdoelen: [
+      s("24B.1", "Respectvol online", "online communiceren en handelen op respectvolle en verantwoorde wijze"),
+      s("24B.2", "Invloed op denken en gedrag", "reflecteren op de invloed van digitale technologie en digitale media op eigen denken, eigen gedrag en de interactie met anderen"),
+      s("24B.3", "Gezondheid", "rekening houden met eigen fysieke en mentale gezondheid in relatie tot het gebruik van digitale technologie en digitale media"),
+      s("24B.4", "Online identiteit", "reflecteren op de eigen online identiteit en hoe die tot stand komt"),
+      s("24B.5", "Eigen interesse", "verkennen van de eigen interesse in de ontwikkeling van digitale technologie en digitale media"),
+    ] },
+    { code: "24C", titel: "Digitale technologie, samenleving en wereld", subdoelen: [
+      s("24C.1", "Mens en technologie", "verkennen van de invloed van de mens op de ontwikkeling van digitale technologie en digitale media en andersom"),
+      s("24C.2", "Welzijn en inclusie", "verkennen hoe digitale technologie en digitale media sociaal welzijn en sociale inclusie beïnvloeden"),
+      s("24C.3", "Kansen en risico's dichtbij", "redeneren over de kansen en risico’s van het gebruik van digitale technologie in de nabije omgeving"),
+      s("24C.4", "Effect op de ecologie", "verkennen wat effecten zijn van digitale technologie op de ecologie"),
+    ] },
   ]},
 ];
 
@@ -51,8 +105,6 @@ export const DG_PO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bro
    een overgangsperiode tot augustus 2031. Kerndoelnamen zijn de SLO-domeinen. Subdoelen
    zijn de "Het gaat hierbij om"-regels; de korte namen zijn van ons. 18A is een
    aanbodsdoel: het zegt wat de school doet, niet wat de leerling leert. */
-
-const s = (code: string, titel: string, volledig: string) => ({ code, titel, volledig });
 
 export const BURGERSCHAP_VO: Kerndoel[] = [
   { nummer: 18, naam: "Democratische oefenplaats", onderdelen: [
@@ -97,16 +149,47 @@ export const BURGERSCHAP_VO: Kerndoel[] = [
   ]},
 ];
 
-// PO zonder subdoelen, net als digitale geletterdheid PO hierboven.
+// PO: tekst uit het kerndoelenboek PO 2025, tweede druk. Die is voor VO-burgerschap woord voor woord
+// gelijk aan de derde druk van 2026; voor PO is dat aangenomen, niet nagekeken.
 export const BURGERSCHAP_PO: Kerndoel[] = [
-  { nummer: 19, naam: "Democratische oefenplaats", onderdelen: [{ code: "19A", titel: "Sociale en maatschappelijke competenties" }] },
+  { nummer: 19, naam: "Democratische oefenplaats", onderdelen: [
+    { code: "19A", titel: "Sociale en maatschappelijke competenties", subdoelen: [
+      s("19A.1", "Basiswaarden en respectvolle omgang", "aanbieden van kennis en vaardigheden ten aanzien van basiswaarden van de democratische rechtsstaat en de diverse samenleving, gericht op respectvolle omgang"),
+      s("19A.2", "Sociaal en kritisch denken", "stimuleren van sociale vaardigheden en kritische denkvaardigheden"),
+      s("19A.3", "Respectvol communiceren", "stimuleren van respectvolle communicatie, offline en online"),
+      s("19A.4", "Sociale cohesie en actief burgerschap", "aanbieden van activiteiten die sociale cohesie en actief burgerschap stimuleren"),
+    ] },
+  ]},
   { nummer: 20, naam: "Samenleven in een democratische rechtsstaat", onderdelen: [
-    { code: "20A", titel: "Basiswaarden van de democratische rechtsstaat" },
-    { code: "20B", titel: "Diversiteit in de samenleving" },
+    { code: "20A", titel: "Basiswaarden van de democratische rechtsstaat", subdoelen: [
+      s("20A.1", "Vrijheid, gelijkwaardigheid, solidariteit", "beschrijven van de betekenis van basiswaarden van de democratische rechtsstaat: vrijheid, gelijkwaardigheid en solidariteit"),
+      s("20A.2", "Grondwet, kinder- en mensenrechten", "beschrijven hoe de Grondwet, kinder- en mensenrechten basiswaarden van de democratische rechtsstaat mogelijk maken"),
+      s("20A.3", "Spanning tussen basiswaarden", "redeneren over hoe vrijheid, gelijkwaardigheid en solidariteit met elkaar op gespannen voet kunnen staan"),
+      s("20A.4", "Dialoog en conflicten", "ervaringen opdoen met het voeren van dialogen, omgaan met conflicten en gelijkwaardige behandeling"),
+      s("20A.5", "Basiswaarden in je eigen leven", "herkennen en benoemen hoe basiswaarden van de democratische rechtsstaat een rol spelen in de samenleving en het eigen leven"),
+    ] },
+    { code: "20B", titel: "Diversiteit in de samenleving", subdoelen: [
+      s("20B.1", "Aspecten van diversiteit", "beschrijven van aspecten van diversiteit: godsdienst, levensovertuiging, politieke gezindheid, afkomst, geslacht, handicap en seksuele gerichtheid"),
+      s("20B.2", "Eigen identiteit", "verkennen van de eigen identiteit ten aanzien van aspecten van diversiteit"),
+      s("20B.3", "Stereotypering en discriminatie", "herkennen en benoemen van stereotypering, discriminatie en uitsluiting"),
+      s("20B.4", "Gelijkwaardig behandelen", "benoemen van het belang dat mensen elkaar gelijkwaardig behandelen"),
+      s("20B.5", "Andere perspectieven", "ervaringen opdoen met het omgaan met verschillende perspectieven en ervaringen van anderen, overeenkomsten en verschillen, oordeel uitstellen, omgaan met mogelijkheden en gedrag van anderen"),
+    ] },
   ]},
   { nummer: 21, naam: "Democratische en maatschappelijke betrokkenheid", onderdelen: [
-    { code: "21A", titel: "Democratische betrokkenheid" },
-    { code: "21B", titel: "Maatschappelijke betrokkenheid" },
+    { code: "21A", titel: "Democratische betrokkenheid", subdoelen: [
+      s("21A.1", "Inspraak en verkiezingen", "beschrijven hoe je door middel van inspraak, verkiezingen en vertegenwoordiging invloed kunt uitoefenen"),
+      s("21A.2", "Meedoen aan besluiten", "ervaringen opdoen met inspraak en besluitvorming"),
+      s("21A.3", "Standpunten en compromissen", "ervaringen opdoen met het uitdrukken van eigen standpunten, luisteren naar argumenten van anderen, compromissen sluiten en omgaan met de uitkomsten van besluitvormingsprocessen"),
+      s("21A.4", "Eigen bijdrage", "benoemen welke bijdrage de leerling zelf levert aan democratisch handelen"),
+    ] },
+    { code: "21B", titel: "Maatschappelijke betrokkenheid", subdoelen: [
+      s("21B.1", "Taken, rollen, rechten en plichten", "benoemen van taken, rollen, rechten en plichten van jezelf en anderen in de samenleving"),
+      s("21B.2", "Maatschappelijke initiatieven", "onderzoeken van maatschappelijke initiatieven, bewegingen en organisaties en de middelen die zij aanwenden om bij te dragen aan de samenleving of veranderingen in de samenleving teweeg te brengen"),
+      s("21B.3", "Actuele vraagstukken", "verkennen van actuele, maatschappelijke en duurzaamheidsvraagstukken"),
+      s("21B.4", "Zorgen voor anderen", "ervaringen opdoen met verantwoordelijkheid nemen voor en bijdragen aan het welzijn van anderen"),
+      s("21B.5", "Bijdragen vanuit eigen idealen", "verkennen van mogelijkheden om vanuit eigen idealen bij te dragen aan de samenleving, nu en in de toekomst"),
+    ] },
   ]},
 ];
 
