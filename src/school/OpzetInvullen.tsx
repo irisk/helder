@@ -4,7 +4,10 @@ import { slaOpzetOp, type RuweOpzet } from "./data";
 import { LEERGEBIEDEN, naarRuw, type SchoolOpzet } from "./opzet";
 
 /* De coördinator richt de school zelf in: de eerste keer (onboarding) en later om aan te passen.
-   Eén pagina, van boven naar beneden: soort school, jaren, vakken, leergebieden.
+   Eén pagina, van boven naar beneden: soort school, jaren, leergebieden, vakken.
+   Alles is aan/uit-keuzes die op hun plek blijven: er verschijnt niets onder je klik (Iris, 8 dec).
+   Naam, afkorting en methode per vak staan alleen bij "Aanpassen": de afkorting maakt de app zelf,
+   en een methode doet pas iets als Iris hem aan kerndoelen koppelt.
    Toevoegen en hernoemen mag altijd. Weghalen mag alleen als er nog niets aan hangt: dat bewaakt
    de database, en de fout zegt in gewone woorden waarom. De koppeling methode → kerndoel zet Iris. */
 
@@ -39,6 +42,8 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
   const [vakken, setVakken] = useState<Vak[]>(opzet?.kolommen.map((k) => ({ ...k, methodes: k.methodes.join(", ") })) ?? []);
   const [leergebieden, setLeergebieden] = useState<string[]>(opzet ? naarRuw(opzet).leergebieden : ["dg"]);
   const [eigen, setEigen] = useState("");
+  // Uitgezette vakken, zodat weer aanzetten hetzelfde vak terugzet (zelfde id, zelfde methode).
+  const [weg, setWeg] = useState<Record<string, Vak>>({});
   const [fout, setFout] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
 
@@ -46,7 +51,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
   const jaarWoord = vo ? "leerjaar" : "groep";
   const vakWoord = vo ? "vak" : "vakgebied";
 
-  const kiesSector = (s: "po" | "vo") => { setSector(s); setJaren(BEGIN_JAREN[s]); setVakken([]); setFout(null); };
+  const kiesSector = (s: "po" | "vo") => { setSector(s); setJaren(BEGIN_JAREN[s]); setVakken([]); setWeg({}); setFout(null); };
   const wissel = <T,>(lijst: T[], x: T) => (lijst.includes(x) ? lijst.filter((y) => y !== x) : [...lijst, x]);
   const voegVakToe = (n: string) => {
     const schoon = n.trim();
@@ -55,6 +60,17 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
     const afks = vakken.map((v) => v.afk);
     setVakken([...vakken, { id: uniek(slug(schoon), ids), naam: schoon, afk: uniek(afkorting(schoon), afks), methodes: "" }]);
   };
+  const sleutel = (n: string) => n.trim().toLowerCase();
+  const wisselVak = (n: string) => {
+    const k = sleutel(n);
+    const huidig = vakken.find((v) => sleutel(v.naam) === k);
+    if (huidig) { setVakken(vakken.filter((v) => v !== huidig)); setWeg({ ...weg, [k]: huidig }); }
+    else if (weg[k]) { setVakken([...vakken, weg[k]]); const { [k]: _, ...rest } = weg; setWeg(rest); }
+    else voegVakToe(n);
+  };
+  // Vaste volgorde, zodat geen keuze verspringt: eerst de suggesties, dan eigen vakken (ook uitgezette).
+  const chips = sector ? [...new Map([...SUGGESTIES[sector], ...vakken.map((v) => v.naam), ...Object.values(weg).map((v) => v.naam)]
+    .map((n) => [sleutel(n), n] as const)).values()] : [];
   const wijzigVak = (id: string, w: Partial<Vak>) => setVakken(vakken.map((v) => (v.id === id ? { ...v, ...w } : v)));
 
   const opslaan = async () => {
@@ -111,49 +127,50 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
           <>
             <section>
               <h2 className="text-kop">{vo ? "Welke leerjaren doen mee?" : "Welke groepen doen mee?"}</h2>
-              {vo && <p className="mt-1 text-ink-soft">De kerndoelen gaan over de onderbouw. Begin daar, en voeg later meer toe als dat past.</p>}
+              <p className="mt-1 text-ink-soft">
+                {nieuw && (vo ? "Leerjaar 1 tot en met 3 staan aan: daar gaan de kerndoelen over. Voeg meer toe als dat past." : "Alle groepen staan aan. Klik een groep om hem uit te zetten.")}
+                {!nieuw && "Klik om aan of uit te zetten."}
+              </p>
               <div role="group" aria-label={vo ? "Leerjaren" : "Groepen"} className="mt-2 flex flex-wrap gap-2">
-                {ALLE_JAREN[sector].map((j) => <Keuze key={j} aan={jaren.includes(j)} onClick={() => setJaren(wissel(jaren, j))}>{jaarWoord} {j}</Keuze>)}
+                {ALLE_JAREN[sector].map((j) => <Keuze key={j} meer aan={jaren.includes(j)} onClick={() => setJaren(wissel(jaren, j))}>{jaarWoord} {j}</Keuze>)}
               </div>
-            </section>
-
-            <section>
-              <h2 className="text-kop">{vo ? "Welke vakken doen mee?" : "Welke vakgebieden doen mee?"}</h2>
-              <p className="mt-1 text-ink-soft">Dit worden de kolommen op de kaart. Klik aan wat jullie hebben, of voeg een eigen {vakWoord} toe.</p>
-              <div role="group" aria-label="Suggesties" className="mt-2 flex flex-wrap gap-2">
-                {SUGGESTIES[sector].filter((s) => !vakken.some((v) => v.naam.toLowerCase() === s.toLowerCase())).map((s) => (
-                  <Keuze key={s} aan={false} onClick={() => voegVakToe(s)}>+ {s}</Keuze>
-                ))}
-              </div>
-              <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); voegVakToe(eigen); setEigen(""); }}>
-                <div className="min-w-0 flex-1"><Veld label={`Eigen ${vakWoord}`} value={eigen} onChange={setEigen} /></div>
-                <button type="submit" className={knopKlas("tweede")}>Toevoegen</button>
-              </form>
-
-              {vakken.length > 0 && (
-                <div className="mt-4 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-                  {vakken.map((v) => (
-                    <div key={v.id} className="space-y-3 px-4 py-3">
-                      <div className="flex flex-wrap items-end gap-3">
-                        <div className="min-w-0 flex-1"><Veld label="Naam" value={v.naam} onChange={(n) => wijzigVak(v.id, { naam: n })} /></div>
-                        <div className="w-24"><Veld label="Afkorting" value={v.afk} onChange={(a) => wijzigVak(v.id, { afk: a.toUpperCase().slice(0, 5) })} /></div>
-                        <Knop soort="stil" onClick={() => setVakken(vakken.filter((x) => x.id !== v.id))}>Weghalen</Knop>
-                      </div>
-                      <Veld label="Methode (niet verplicht)" value={v.methodes} onChange={(m) => wijzigVak(v.id, { methodes: m })}
-                        placeholder="Meer dan één? Zet er een komma tussen" />
-                    </div>
-                  ))}
-                </div>
-              )}
             </section>
 
             <section>
               <h2 className="text-kop">Welke leergebieden?</h2>
               <p className="mt-1 text-ink-soft">De kerndoelen waar jullie naar kijken. Je kunt tussen de twee wisselen op de kaart.</p>
               <div role="group" aria-label="Leergebieden" className="mt-2 flex flex-wrap gap-2">
-                {LEERGEBIEDEN[sector].map((l) => <Keuze key={l.id} aan={leergebieden.includes(l.id)} onClick={() => setLeergebieden(wissel(leergebieden, l.id))}>{l.naam}</Keuze>)}
+                {LEERGEBIEDEN[sector].map((l) => <Keuze key={l.id} meer aan={leergebieden.includes(l.id)} onClick={() => setLeergebieden(wissel(leergebieden, l.id))}>{l.naam}</Keuze>)}
               </div>
             </section>
+
+            <section>
+              <h2 className="text-kop">{vo ? "Welke vakken doen mee?" : "Welke vakgebieden doen mee?"}</h2>
+              <p className="mt-1 text-ink-soft">Dit worden de kolommen op de kaart. Klik aan wat jullie hebben. Staat het er niet bij, voeg het dan toe.</p>
+              <div role="group" aria-label={vo ? "Vakken" : "Vakgebieden"} className="mt-2 flex flex-wrap gap-2">
+                {chips.map((n) => <Keuze key={sleutel(n)} meer aan={vakken.some((v) => sleutel(v.naam) === sleutel(n))} onClick={() => wisselVak(n)}>{n}</Keuze>)}
+              </div>
+              <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); voegVakToe(eigen); setEigen(""); }}>
+                <div className="min-w-0 flex-1"><Veld label={`Ander ${vakWoord}`} value={eigen} onChange={setEigen} /></div>
+                <button type="submit" className={knopKlas("tweede")}>Toevoegen</button>
+              </form>
+            </section>
+
+            {!nieuw && vakken.length > 0 && (
+              <section>
+                <h2 className="text-kop">Per {vakWoord}</h2>
+                <p className="mt-1 text-ink-soft">De afkorting staat boven de kolom op de kaart. De methode is niet verplicht; meer dan één kan, met een komma ertussen.</p>
+                <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
+                  {vakken.map((v) => (
+                    <div key={v.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1fr_6rem_1fr]">
+                      <Veld label="Naam" value={v.naam} onChange={(n) => wijzigVak(v.id, { naam: n })} />
+                      <Veld label="Afkorting" value={v.afk} onChange={(a) => wijzigVak(v.id, { afk: a.toUpperCase().slice(0, 5) })} />
+                      <Veld label="Methode" value={v.methodes} onChange={(m) => wijzigVak(v.id, { methodes: m })} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </>
         )}
       </div>

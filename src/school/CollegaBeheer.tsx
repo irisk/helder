@@ -21,8 +21,8 @@ function PlekKeuze({ opzet, plek, setPlek }: { opzet: SchoolOpzet; plek: Plek; s
         <div className="font-semibold">{po ? "Groep" : "Vakken"}</div>
         <div role="group" aria-label={po ? "Groep" : "Vakken"} className="mt-1.5 flex flex-wrap gap-2">
           {po
-            ? opzet.jaren.map((j) => <Keuze key={j} aan={plek.jaren.includes(j)} onClick={() => setPlek({ ...plek, jaren: wissel(plek.jaren, j) })}>{`${opzet.jaarLabel} ${j}`}</Keuze>)
-            : opzet.kolommen.map((k) => <Keuze key={k.id} aan={plek.kolommen.includes(k.id)} onClick={() => setPlek({ ...plek, kolommen: wissel(plek.kolommen, k.id) })}>{k.naam}</Keuze>)}
+            ? opzet.jaren.map((j) => <Keuze key={j} meer aan={plek.jaren.includes(j)} onClick={() => setPlek({ ...plek, jaren: wissel(plek.jaren, j) })}>{`${opzet.jaarLabel} ${j}`}</Keuze>)
+            : opzet.kolommen.map((k) => <Keuze key={k.id} meer aan={plek.kolommen.includes(k.id)} onClick={() => setPlek({ ...plek, kolommen: wissel(plek.kolommen, k.id) })}>{k.naam}</Keuze>)}
         </div>
       </div>
       <label className="flex items-center gap-2">

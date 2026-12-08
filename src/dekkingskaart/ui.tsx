@@ -65,10 +65,17 @@ export function Knop({ children, onClick, soort = "hoofd" }: { children: ReactNo
 }
 
 // Eén geselecteerde stand voor filters, chips en antwoorden.
-export function Keuze({ children, aan, onClick, label, titel }: { children: ReactNode; aan: boolean; onClick: () => void; label?: string; titel?: string }) {
+// `meer`: in een groep waar meer dan één aan kan staan. Dan krijgt "aan" een vinkje, want als alles
+// aan staat is er niets om mee te vergelijken en zie je het verschil niet (Iris, 8 dec).
+export function Keuze({ children, aan, onClick, label, titel, meer }: { children: ReactNode; aan: boolean; onClick: () => void; label?: string; titel?: string; meer?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={aan} aria-label={label} title={titel}
       className={`min-h-9 rounded-full border px-3.5 py-1 text-left transition ${aan ? "border-transparent bg-action-soft font-bold text-action" : "border-line-strong bg-surface text-ink hover:border-field"}`}>
+      {meer && aan && (
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="-ml-0.5 mr-1.5 inline-block h-3.5 w-3.5 align-[-2px]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 8.5l3.2 3L13 4.5" />
+        </svg>
+      )}
       {children}
     </button>
   );
