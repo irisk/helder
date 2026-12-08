@@ -66,8 +66,9 @@ function CodeFormulier({ email, opnieuw }: { email: string; opnieuw: () => void 
   const controleer = async (e: FormEvent) => {
     e.preventDefault();
     const schoon = code.replace(/\D/g, "");
-    if (!supabase || schoon.length !== 6) {
-      setFout("De code heeft zes cijfers.");
+    // De lengte stelt Supabase in (lokaal 6, live 8). Daarom geen vaste lengte hier.
+    if (!supabase || schoon.length < 6 || schoon.length > 10) {
+      setFout("Typ de cijfers van de code uit de mail.");
       return;
     }
     setBezig(true);
@@ -83,7 +84,7 @@ function CodeFormulier({ email, opnieuw }: { email: string; opnieuw: () => void 
       <Melding>Als je adres bij Helder bekend is, krijg je nu een mail op <span className="font-semibold">{email}</span>.</Melding>
       <p className="text-ink-soft">Klik op de link in de mail, of typ hier de code. Dat kan ook als de mail op je telefoon staat.</p>
       <form onSubmit={controleer} className="space-y-4" noValidate>
-        <Veld label="Code uit de mail" autoComplete="one-time-code" inputMode="numeric" autoFocus value={code} onChange={setCode} placeholder="123456" />
+        <Veld label="Code uit de mail" autoComplete="one-time-code" inputMode="numeric" autoFocus value={code} onChange={setCode} />
         {fout && <p role="alert">{fout}</p>}
         <button type="submit" disabled={bezig} className={`${knopKlas("hoofd")} disabled:opacity-60`}>{bezig ? "Bezig…" : "Inloggen"}</button>
       </form>

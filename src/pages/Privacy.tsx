@@ -4,7 +4,7 @@ import { Voettekst } from "../dekkingskaart/ui";
 
 /* In gewone taal, en alleen wat echt zo is. Verandert er iets aan wat de site doet of
    waar die staat, pas dit dan mee aan. Bewaartermijnen: besloten door Iris op 7 dec.
-   Inlogmail: via Supabase tot er een eigen SMTP-provider is (waarschijnlijk Cirrux); pas dan deze zin aan.
+   Inlogmail: Supabase verstuurt via Cirrux (SMTP, sinds 8 dec). Andere provider? Pas deze zin aan.
    Mail aan Iris: Cirrux, met Greenhost als reserve-MX. Verandert de DNS, pas dit dan mee aan. */
 
 function Blok({ titel, children }: { titel: string; children: ReactNode }) {
@@ -46,7 +46,7 @@ export function Privacy() {
         </Blok>
 
         <Blok titel="Waar het staat">
-          <p>In een database van Supabase, in Frankfurt. Supabase is een Amerikaans bedrijf. De site zelf draait bij Vercel, ook een Amerikaans bedrijf. Vercel krijgt de schoolgegevens niet: die gaan van je browser rechtstreeks naar Frankfurt. De inlogmail gaat via Supabase.</p>
+          <p>In een database van Supabase, in Frankfurt. Supabase is een Amerikaans bedrijf. De site zelf draait bij Vercel, ook een Amerikaans bedrijf. Vercel krijgt de schoolgegevens niet: die gaan van je browser rechtstreeks naar Frankfurt. De inlogmail gaat via Cirrux, ook Nederlands, met servers in Frankfurt.</p>
         </Blok>
 
         <Blok titel="Hoe lang">
