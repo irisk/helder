@@ -1,7 +1,7 @@
 import { BURGERSCHAP_PO_LG, BURGERSCHAP_VO_LG, DG_PO, DG_VO } from "../dekkingskaart/kerndoelen";
 import type { Docent, Kolom, Leergebied, MethodeKoppeling, SchoolConfig } from "../dekkingskaart/types";
 
-/* De opzet van een echte school, zoals die in `scholen.config` staat (Frankfurt, niet in deze repo).
+/* De opzet van een echte school, zoals die in `scholen.config` staat (in Supabase, niet in deze repo).
    Alleen wat per school verschilt. De kerndoelen zelf zijn landelijk en openbaar: die staan in de
    code, en de opzet verwijst ernaar met een sector en de ids van de leergebieden.
 
@@ -34,7 +34,7 @@ function leesDekking(x: unknown): Record<string, MethodeKoppeling[]> {
   return uit;
 }
 
-const LEERGEBIEDEN: Record<SchoolOpzet["sector"], Leergebied[]> = {
+export const LEERGEBIEDEN: Record<SchoolOpzet["sector"], Leergebied[]> = {
   po: [DG_PO, BURGERSCHAP_PO_LG],
   vo: [DG_VO, BURGERSCHAP_VO_LG],
 };
@@ -91,4 +91,10 @@ export function plekTekst(opzet: SchoolOpzet, kolommen: string[], jaren: number[
   const vakken = opsomming([...bekend, ...onbekend]);
   const jaarDeel = jaren.length ? `${opzet.jaarLabel} ${opsomming([...jaren].sort((a, b) => a - b).map(String))}` : "";
   return [vakken, jaarDeel].filter(Boolean).join(", ");
+}
+
+// Terug naar de vorm in de database, voor het opslaan. methodeDekking laat de database staan.
+export function naarRuw(o: SchoolOpzet) {
+  return { sector: o.sector, jaarLabel: o.jaarLabel, jaren: o.jaren, kolomLabel: o.kolomLabel,
+    leergebieden: o.leergebieden.map((l) => l.id), kolommen: o.kolommen };
 }

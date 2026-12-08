@@ -1,8 +1,8 @@
 import { Knop } from "../dekkingskaart/ui";
 import type { SchoolOpzet } from "./opzet";
 
-/* De opzet die Iris heeft ingericht, alleen lezen. Aanpassen gaat in de pilot via Iris;
-   de database laat de app de opzet ook niet wijzigen. */
+/* De opzet van de school in één oogopslag. Aanpassen gaat via OpzetInvullen; alleen de
+   coördinator ziet dit scherm. */
 
 function Regel({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -13,12 +13,12 @@ function Regel({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export function OpzetOverzicht({ opzet, onVerder }: { opzet: SchoolOpzet; onVerder: () => void }) {
+export function OpzetOverzicht({ opzet, onAanpassen, onVerder }: { opzet: SchoolOpzet; onAanpassen: () => void; onVerder: () => void }) {
   const hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
       <h1 className="text-titel">De opzet van je school</h1>
-      <p className="mt-2">Zo heeft Iris jullie school ingericht. Hierop zijn de kaart en de schermen van je collega's gebouwd.</p>
+      <p className="mt-2">Hierop zijn de kaart en de schermen van je collega's gebouwd.</p>
       <div className="mt-5 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
         <Regel label={hoofd(opzet.jaarLabel === "groep" ? "groepen" : "leerjaren")}>{opzet.jaren.join(", ")}</Regel>
         <Regel label="Leergebieden">{opzet.leergebieden.map((l) => l.naam).join(", ")}</Regel>
@@ -33,8 +33,10 @@ export function OpzetOverzicht({ opzet, onVerder }: { opzet: SchoolOpzet; onVerd
           </ul>
         </Regel>
       </div>
-      <p className="mt-4">Klopt iets niet? Laat het Iris weten via <a href="mailto:helder@irisvandekieft.com" className="text-action hover:text-action-deep">helder@irisvandekieft.com</a>.</p>
-      <div className="mt-5"><Knop onClick={onVerder}>Naar je collega's</Knop></div>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Knop onClick={onVerder}>Naar je collega's</Knop>
+        <Knop soort="tweede" onClick={onAanpassen}>Aanpassen</Knop>
+      </div>
     </main>
   );
 }

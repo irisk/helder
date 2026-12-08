@@ -10,15 +10,16 @@ import { MijnGroep } from "../school/MijnGroep";
 import { MijnVak } from "../school/MijnVak";
 import { Overzicht } from "../school/Overzicht";
 import { leesOpzet, naarSchoolConfig, plekTekst, type SchoolOpzet } from "../school/opzet";
+import { OpzetInvullen } from "../school/OpzetInvullen";
 import { OpzetOverzicht } from "../school/OpzetOverzicht";
 import { Welkom, WelkomDocent } from "../school/Welkom";
 import { InlogKader } from "./Inloggen";
 
 /* Het ingelogde deel: /school/:schoolId. Hier kom je na het inloggen.
    Coördinator: Welkom (eerste keer), Opzet, Collega's, en Mijn vak (VO) of Mijn groep (PO).
+   Een nieuwe school heeft alleen een naam: de coördinator richt hem eerst in (OpzetInvullen).
    Docent: Welkom (eerste keer), dan Mijn vak (VO) of Mijn groep (PO). Beide heten intern "mijnvak".
-   Iedereen: Kaart en Leerlijn, met de gegevens van de hele school.
-   De kaart met echte gegevens komt daarna. */
+   Iedereen: Kaart en Leerlijn, met de gegevens van de hele school. */
 
 type Scherm = "welkom" | "opzet" | "collegas" | "mijnvak" | "kaart" | "leerlijn";
 
@@ -84,22 +85,31 @@ export function School() {
   const { klaar, sessie, lidmaatschappen, herlaad } = useSessie();
   const [geladen, setGeladen] = useState<Geladen | null>(null);
   const [scherm, setScherm] = useState<Scherm>("opzet");
+  const [bewerken, setBewerken] = useState(false); // de opzet aanpassen
+  const [versie, setVersie] = useState(0); // na opslaan opnieuw ophalen
 
   const lid = lidmaatschappen.find((l) => l.schoolId === schoolId);
   const userId = sessie?.user.id;
 
+  // Bij een andere school of persoon: terug naar het beginscherm. Niet na opslaan (versie).
   useEffect(() => {
-    if (!lid || !userId) return; // bij uitloggen: niet nog als anoniem ophalen
+    if (!lid || !userId) return;
     setGeladen(null);
+    setBewerken(false);
     const gezien = !!localStorage.getItem(welkomSleutel(userId, lid.schoolId));
     setScherm(!gezien ? "welkom" : lid.rol === "coordinator" ? "opzet" : "mijnvak");
+  }, [lid?.schoolId, userId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!lid || !userId) return; // bij uitloggen: niet nog als anoniem ophalen
+    setBewerken(false);
     Promise.all([haalSchool(lid.schoolId), haalLeden(lid.schoolId)]).then(([s, leden]) => {
       const opzet = s ? leesOpzet(s.config) : null;
       // Wie bij welk vak staat, voor de namenlijst in "Mijn vak"
       const docenten = leden.flatMap((l) => l.kolommen.map((kolom) => ({ naam: l.naam, kolom })));
       setGeladen({ opzet, leden, config: s && opzet ? naarSchoolConfig(s.id, s.naam, opzet, docenten) : null });
     });
-  }, [lid?.schoolId, userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lid?.schoolId, userId, versie]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!klaar) return <InlogKader titel="Even laden"><p className="text-ink-soft">Even kijken…</p></InlogKader>;
   if (!sessie) return <Navigate to="/inloggen" replace />;
@@ -115,20 +125,33 @@ export function School() {
   const coordinator = lid.rol === "coordinator";
   const vo = geladen?.opzet?.sector === "vo";
   const eigen: [Scherm, string][] = [["mijnvak", vo ? "Mijn vak" : "Mijn groep"], ["kaart", "Kaart"], ["leerlijn", "Leerlijn"]];
-  const tabs: [Scherm, string][] = coordinator ? [["welkom", "Welkom"], ["opzet", "Opzet"], ["collegas", "Collega's"], ...eigen] : eigen;
+  const ingericht = !!geladen?.config;
+  // Zolang de school niet is ingericht, heeft alleen de opzet zin.
+  const tabs: [Scherm, string][] = coordinator
+    ? [["welkom", "Welkom"], ["opzet", "Opzet"], ...(ingericht ? [["collegas", "Collega's"] as [Scherm, string], ...eigen] : [])]
+    : eigen;
+  const opgeslagen = (nieuw: boolean) => {
+    setVersie((v) => v + 1);
+    herlaad(); // de schoolnaam in de balk komt uit de sessie
+    if (nieuw) kies("collegas");
+  };
 
   const inhoud = () => {
     if (!geladen) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
     const { opzet, leden, config } = geladen;
     if (scherm === "welkom") {
-      if (coordinator) return <Welkom school={lid.school} onVerder={() => kies("opzet")} />;
+      if (coordinator) return <Welkom school={lid.school} ingericht={!!config} onVerder={() => kies("opzet")} />;
       const coordinatoren = leden.filter((l) => l.rol === "coordinator").map((l) => l.naam);
       return <WelkomDocent voornaam={lid.naam.split(/\s+/)[0]} plek={opzet ? plekTekst(opzet, lid.kolommen, lid.jaren) : ""} coordinatoren={coordinatoren} onVerder={() => kies("mijnvak")} />;
     }
     if (!opzet || !config) {
-      return <Tekst titel="De opzet is nog niet klaar">Iris richt jullie school nog in. Daarna kun je hier verder.</Tekst>;
+      if (coordinator) return <OpzetInvullen schoolId={lid.schoolId} schoolNaam={lid.school} opzet={null} onKlaar={() => opgeslagen(true)} />;
+      return <Tekst titel="De opzet is nog niet klaar">Je coördinator richt de school nog in. Daarna kun je hier verder.</Tekst>;
     }
-    if (scherm === "opzet" && coordinator) return <OpzetOverzicht opzet={opzet} onVerder={() => kies("collegas")} />;
+    if (scherm === "opzet" && coordinator) {
+      if (bewerken) return <OpzetInvullen schoolId={lid.schoolId} schoolNaam={lid.school} opzet={opzet} onKlaar={() => opgeslagen(false)} onAnnuleer={() => setBewerken(false)} />;
+      return <OpzetOverzicht opzet={opzet} onAanpassen={() => setBewerken(true)} onVerder={() => kies("collegas")} />;
+    }
     if (scherm === "collegas" && coordinator) {
       return <CollegaBeheer schoolId={lid.schoolId} opzet={opzet} ikId={userId!} ikNaam={lid.naam} onEigenWijziging={herlaad} />;
     }

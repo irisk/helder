@@ -1,6 +1,6 @@
 import { supabase } from "../login/supabase";
 
-/* Alles wat de schoolschermen lezen en schrijven. RLS in Frankfurt bepaalt wat mag;
+/* Alles wat de schoolschermen lezen en schrijven. RLS in Supabase bepaalt wat mag;
    deze functies vertalen de foutcodes alleen naar gewone zinnen. */
 
 export type Lid = { userId: string; naam: string; rol: "coordinator" | "docent"; kolommen: string[]; jaren: number[] };
@@ -58,4 +58,24 @@ export async function wijzigLid(schoolId: string, userId: string, w: Partial<Pic
 export async function verwijderLid(schoolId: string, userId: string): Promise<string | null> {
   const { error } = await db().from("leden").delete().eq("school_id", schoolId).eq("user_id", userId);
   return error ? zin(error) : null;
+}
+
+// De opzet zoals de app hem opslaat. methodeDekking zit er bewust niet in: die zet alleen Iris,
+// en de database houdt de bestaande vast.
+export type RuweOpzet = {
+  sector: "po" | "vo"; jaarLabel: "leerjaar" | "groep"; jaren: number[]; kolomLabel: string;
+  leergebieden: string[]; kolommen: { id: string; naam: string; afk: string; methodes: string[] }[];
+};
+
+export async function slaOpzetOp(schoolId: string, naam: string, opzet: RuweOpzet): Promise<string | null> {
+  const { data, error } = await db().from("scholen").update({ naam, config: opzet }).eq("id", schoolId).select("id");
+  if (error) {
+    const wat = error.message?.replace(/^in gebruik: /, "");
+    if (error.hint === "kolom") return `${wat} kan niet weg: daar staan nog lessen, bevestigingen of collega's bij. Haal die eerst weg, of laat het vak staan.`;
+    if (error.hint === "jaar") return `${opzet.jaarLabel} ${wat} kan niet weg: daar staan nog lessen, bevestigingen of collega's bij. Haal die eerst weg, of laat het staan.`;
+    if (error.hint === "leergebied") return "Dit leergebied kan niet weg: er is al iets bevestigd. Laat het Iris weten als het toch weg moet.";
+    if (error.code === "23514" && error.message) return error.message; // de database zegt zelf wat er mist
+    return zin(error);
+  }
+  return data?.length ? null : "Dat mag alleen een coördinator van deze school.";
 }

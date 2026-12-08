@@ -4,7 +4,7 @@ import { Knop } from "../dekkingskaart/ui";
 /* De eerste keer dat een coördinator binnenkomt. Eén keer zeggen wat het is, wie wat ziet en
    waar het staat (ontwerpregel 7 van het toegangsontwerp), daarna niet op elk scherm. */
 
-export function Welkom({ school, onVerder }: { school: string; onVerder: () => void }) {
+export function Welkom({ school, ingericht, onVerder }: { school: string; ingericht: boolean; onVerder: () => void }) {
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
       <h1 className="text-titel">Welkom bij Helder</h1>
@@ -30,7 +30,7 @@ export function Welkom({ school, onVerder }: { school: string; onVerder: () => v
         </section>
       </div>
 
-      <div className="mt-6"><Knop onClick={onVerder}>Bekijk de opzet van je school</Knop></div>
+      <div className="mt-6"><Knop onClick={onVerder}>{ingericht ? "Bekijk de opzet van je school" : "Richt je school in"}</Knop></div>
     </main>
   );
 }

@@ -7,7 +7,7 @@ create extension if not exists pgtap with schema extensions;
 -- zoekpad zetten, waar pgTAP staat.
 set local role postgres;
 set local search_path = public, extensions;
-select plan(34);
+select plan(35);
 
 -- ---------- opzet (als postgres, zonder RLS) ----------
 insert into auth.users (id, email) values
@@ -97,7 +97,8 @@ select throws_ok($$ update public.activiteiten set school_id = 'aaaaaaaa-0000-00
 -- ---------- 5. wat niemand mag ----------
 select throws_ok($$ insert into public.leden (school_id, user_id, naam) values ('aaaaaaaa-0000-0000-0000-000000000001', '44444444-0000-0000-0000-000000000001', 'Nieuw') $$,
   '42501', null, 'een docent kan geen leden toevoegen');
-select throws_ok($$ update public.scholen set naam = 'X' $$, '42501', null, 'niemand wijzigt een school via de app');
+select is_empty($$ update public.scholen set naam = 'X' returning id $$, 'een docent wijzigt geen school (dat doet de coördinator)');
+select throws_ok($$ update public.scholen set bestuur_id = null $$, '42501', null, 'niemand wijzigt het bestuur van een school');
 select throws_ok($$ insert into public.wijzigingen (school_id, tabel, actie) values ('aaaaaaaa-0000-0000-0000-000000000001', 'x', 'x') $$,
   '42501', null, 'niemand schrijft in het logboek');
 select throws_ok($$ delete from public.wijzigingen $$, '42501', null, 'niemand wist het logboek');
