@@ -6,7 +6,7 @@ import { useSessie } from "../login/Sessie";
 
 /* Inloggen zonder wachtwoord: je vraagt een mail aan met een code en een link.
    Iedereen krijgt hetzelfde antwoord, uitgenodigd of niet, zodat de pagina niet verraadt wie
-   er bij Helder staat. Of iemand echt binnenkomt, beslist de database (de hook in Frankfurt). */
+   er bij Helder staat. Of iemand echt binnenkomt, beslist de database (de hook in Supabase). */
 
 export function InlogKader({ titel, children }: { titel: string; children: ReactNode }) {
   return (

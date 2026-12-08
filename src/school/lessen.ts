@@ -3,7 +3,7 @@ import { datumVan, schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen } from "../dekkingskaart/types";
 import { supabase } from "../login/supabase";
 
-/* Lessen, bevestigingen en methode-antwoorden van één school, uit Frankfurt.
+/* Lessen, bevestigingen en methode-antwoorden van één school, uit Supabase.
    Vertaalt de tabellen naar de vormen die de schermen van de dekkingskaart al gebruiken, zodat
    "Mijn vak" hetzelfde scherm blijft als in de demo. Wie iets deed en wanneer, zet de database
    (trigger `stempel`); wat de browser daarvoor meestuurt, telt niet. */

@@ -4,7 +4,7 @@ import { eersteMethodes, methodeRecords } from "../dekkingskaart/methode";
 import { useSchool } from "../dekkingskaart/SchoolContext";
 import { useLessen } from "./lessen";
 
-/* "Mijn vak" met echte gegevens: hetzelfde scherm als in de demo, gevoed vanuit Frankfurt.
+/* "Mijn vak" met echte gegevens: hetzelfde scherm als in de demo, gevoed vanuit Supabase.
    De naam komt uit de login; wie iets deed en wanneer, zet de database. */
 
 export function MijnVak({ schoolId, mijnNaam, mijnKolommen }: { schoolId: string; mijnNaam: string; mijnKolommen: string[] }) {

@@ -6,7 +6,7 @@ import { useSchool } from "../dekkingskaart/SchoolContext";
 import { useLessen } from "./lessen";
 
 /* De kaart en de leerlijn met echte gegevens: dezelfde schermen als in de demo, gevoed vanuit
-   Frankfurt. Alle records van de school, gefilterd op het gekozen leergebied. */
+   Supabase. Alle records van de school, gefilterd op het gekozen leergebied. */
 
 export function Overzicht({ schoolId, mijnNaam, scherm, perGroep }: {
   schoolId: string; mijnNaam: string; scherm: "kaart" | "leerlijn";
