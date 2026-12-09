@@ -44,6 +44,14 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
   const [viaCode, setViaCode] = useState<string | null>(null);
   const [jaar, setJaar] = useState(0); // 0 = alle
   const [open, setOpen] = useState<string[]>([]);
+  // De volledige SLO-zin bij een kerndoel, onderdeel of subdoel in de linkerkolom (Iris, 9 dec):
+  // de namen op de kaart zijn kort, de hover laat de hele tekst zien.
+  const [uitleg, setUitleg] = useState<{ kop: string; code?: string; tekst: string; x: number; y: number } | null>(null);
+  const metUitleg = (kop: string, tekst: string | undefined, code?: string) => tekst ? {
+    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); setUitleg({ kop, code, tekst, x: r.left + 16, y: r.bottom }); },
+    onFocus: (e: React.FocusEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); setUitleg({ kop, code, tekst, x: r.left + 16, y: r.bottom }); },
+    onMouseLeave: () => setUitleg(null), onBlur: () => setUitleg(null),
+  } : {};
   const [hover, setHover] = useState<{ code: string; kolom: string; regels: Activiteit[]; x: number; y: number } | null>(null);
   // Bij wisselen van leergebied verdwijnt de cel onder de muis zonder mouseleave: ruim de hoverkaart op.
   useEffect(() => setHover(null), [leergebied.id]);
@@ -117,9 +125,10 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
           {leergebied.kerndoelen.map((kd) => (
             <Fragment key={kd.nummer}>
               <div className="border-b border-line bg-ground">
-                <div className="sticky left-0 inline-flex items-baseline gap-2.5 px-4 py-2.5">
+                <div className="sticky left-0 inline-flex items-baseline gap-2.5 px-4 py-2.5" {...metUitleg(`Kerndoel ${kd.nummer}`, kd.volledig)}>
                   <span className="font-bold">{kd.naam}</span>
                   <span className="text-klein text-ink-soft">Kerndoel {kd.nummer}</span>
+                  {kd.volledig && <span className="sr-only">{kd.volledig}</span>}
                 </div>
               </div>
               {kd.onderdelen.map((o) => {
@@ -132,13 +141,13 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
                     <div className="grid border-b border-line-soft" style={rijen}>
                       <div className="sticky left-0 z-10 flex bg-surface">
                         {kanOpen ? (
-                          <button onClick={() => setOpen(isOpen ? open.filter((c) => c !== o.code) : [...open, o.code])} aria-expanded={isOpen}
+                          <button onClick={() => setOpen(isOpen ? open.filter((c) => c !== o.code) : [...open, o.code])} aria-expanded={isOpen} {...metUitleg(o.titel, o.volledig, o.code)}
                             className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition hover:text-action">
                             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={`shrink-0 text-ink-soft transition ${isOpen ? "rotate-90" : ""}`}><path d="M4 2 L8 6 L4 10" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-                            <Code code={o.code} /><span>{o.titel}</span>
+                            <Code code={o.code} /><span>{o.titel}</span>{o.volledig && <span className="sr-only">. {o.volledig}</span>}
                           </button>
                         ) : (
-                          <div className="flex items-center gap-2.5 px-4 py-2.5"><Code code={o.code} /><span>{o.titel}</span></div>
+                          <div className="flex items-center gap-2.5 px-4 py-2.5" {...metUitleg(o.titel, o.volledig, o.code)}><Code code={o.code} /><span>{o.titel}</span>{o.volledig && <span className="sr-only">. {o.volledig}</span>}</div>
                         )}
                       </div>
                       {school.kolommen.map((k) => (
@@ -147,7 +156,7 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
                     </div>
                     {isOpen && o.subdoelen!.map((s) => (
                       <div key={s.code} className="grid border-b border-line-soft" style={rijen}>
-                        <div title={s.volledig} className="sticky left-0 z-10 flex items-center bg-surface py-2 pl-[52px] pr-4 text-legenda text-ink-soft">{s.titel}</div>
+                        <div {...metUitleg(s.titel, s.volledig ? `Het gaat hierbij om: ${s.volledig}.` : undefined)} className="sticky left-0 z-10 flex items-center bg-surface py-2 pl-[52px] pr-4 text-legenda text-ink-soft">{s.titel}{s.volledig && <span className="sr-only">. {s.volledig}</span>}</div>
                         {school.kolommen.map((k) => (
                           <Cel key={k.id} {...celProps(o, k, hier.filter((a) => a.kolom === k.id && a.subdoelen?.includes(s.code)), s.titel)} />
                         ))}
@@ -182,6 +191,17 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
         <p className="mt-2 max-w-regel text-legenda text-ink-soft">
           Van sommige methode-onderdelen is niet bekend in {welkJaar} ze vallen. Die blijven daarom bij {elkJaar} staan.
         </p>
+      )}
+
+      {uitleg && (
+        <div role="tooltip" className="pointer-events-none fixed z-40 w-[320px] rounded-kaartje border border-line bg-surface p-3 shadow-m"
+             style={{ left: Math.min(uitleg.x, window.innerWidth - 336), top: uitleg.y + 4 }}>
+          <div className="flex items-baseline gap-2">
+            {uitleg.code && <Code code={uitleg.code} />}
+            <span className="font-semibold">{uitleg.kop}</span>
+          </div>
+          <p className="mt-1.5 leading-snug">{uitleg.tekst}</p>
+        </div>
       )}
 
       {hover && (

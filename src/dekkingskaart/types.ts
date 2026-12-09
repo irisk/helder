@@ -3,8 +3,9 @@
 
 // De SLO nummert of benoemt deze regels niet ("Het gaat hierbij om"). `titel` is een eigen korte naam, `volledig` de SLO-tekst.
 export type Subdoel = { code: string; titel: string; volledig: string };
-export type Onderdeel = { code: string; titel: string; subdoelen?: Subdoel[] };
-export type Kerndoel = { nummer: number; naam: string; lens?: string; onderdelen: Onderdeel[] };
+// volledig: de zin van de SLO ("De leerling zet digitale systemen functioneel in."), voor de hover op de kaart
+export type Onderdeel = { code: string; titel: string; volledig?: string; subdoelen?: Subdoel[] };
+export type Kerndoel = { nummer: number; naam: string; volledig?: string; lens?: string; onderdelen: Onderdeel[] };
 
 // De laag boven de kerndoelen: digitale geletterdheid, burgerschap, ... Een school kan er
 // meer dan één hebben. De vakken blijven hetzelfde; alleen de doelen-as wisselt.

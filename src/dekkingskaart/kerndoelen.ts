@@ -96,8 +96,64 @@ export const KERNDOELEN_PO: Kerndoel[] = [
 ];
 
 const SLO_DG = "SLO-kerndoelenboek 2025, tweede druk";
-export const DG_VO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: KERNDOELEN_VO };
-export const DG_PO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: KERNDOELEN_PO };
+/* De volledige zinnen van de SLO per kerndoel en onderdeel, voor de hover op de kaart (Iris, 9 dec).
+   Letterlijk uit de kerndoelenboeken 2025, tweede druk (VO p. 56-58 en burgerschap, PO idem).
+   Per boek apart: dezelfde code betekent in VO en PO iets anders. */
+type Zinnen = Record<string, string>;
+const ZIN_DG_VO: Zinnen = {
+  "21": "De leerling zet digitale technologie en digitale media in.",
+  "21A": "De leerling zet digitale systemen functioneel in.",
+  "21B": "De leerling navigeert doelgericht in het digitale media- en informatielandschap voor het verwerven en verwerken van informatie.",
+  "21C": "De leerling verkent het gebruik van data en dataverwerking.",
+  "21D": "De leerling verkent mogelijkheden en beperkingen van AI.",
+  "22": "De leerling creëert digitale producten.",
+  "22A": "De leerling gebruikt passende werkwijzen bij het creëren en gebruiken van verschillende typen digitale producten.",
+  "22B": "De leerling programmeert een computerprogramma met behulp van computationele denkstrategieën.",
+  "23": "De leerling participeert in de gedigitaliseerde wereld.",
+  "23A": "De leerling gaat veilig om met digitale systemen, data en de privacy van zichzelf en anderen.",
+  "23B": "De leerling maakt weloverwogen keuzes bij het gebruik van digitale technologie en digitale media.",
+  "23C": "De leerling analyseert hoe digitale technologie, digitale media en de samenleving elkaar wederzijds beïnvloeden.",
+};
+const ZIN_DG_PO: Zinnen = {
+  "22": "De leerling zet digitale technologie en digitale media in.",
+  "22A": "De leerling zet digitale systemen functioneel in.",
+  "22B": "De leerling navigeert doelgericht in het digitale media- en informatielandschap voor het verwerven en verwerken van informatie.",
+  "22C": "De leerling verkent het gebruik van data en dataverwerking.",
+  "22D": "De leerling verkent AI.",
+  "23": "De leerling creëert digitale producten.",
+  "23A": "De leerling gebruikt passende werkwijzen bij het creëren en gebruiken van verschillende typen digitale producten.",
+  "23B": "De leerling programmeert een computerprogramma met behulp van computationele denkstrategieën.",
+  "24": "De leerling participeert in de gedigitaliseerde wereld.",
+  "24A": "De leerling gaat veilig om met digitale systemen, data en de privacy van zichzelf en anderen.",
+  "24B": "De leerling maakt weloverwogen keuzes in het gebruik van digitale technologie en digitale media.",
+  "24C": "De leerling verkent hoe digitale technologie, digitale media en de samenleving elkaar wederzijds beïnvloeden.",
+};
+const ZIN_BURGERSCHAP_VO: Zinnen = {
+  "18": "De school geeft vorm aan de democratische oefenplaats.",
+  "18A": "De school stimuleert sociale en maatschappelijke competenties van leerlingen.",
+  "19": "De leerling leert over samenleven in een democratische rechtsstaat.",
+  "19A": "De leerling toont inzicht in het belang van basiswaarden van de democratische rechtsstaat.",
+  "19B": "De leerling verkent en reflecteert op hoe die kan omgaan met diversiteit in de samenleving.",
+  "20": "De leerling doet ervaringen op met democratische en maatschappelijke betrokkenheid.",
+  "20A": "De leerling verkent en reflecteert op mogelijkheden om democratisch te handelen.",
+  "20B": "De leerling verkent en reflecteert op mogelijkheden om bij te dragen aan de samenleving.",
+};
+const ZIN_BURGERSCHAP_PO: Zinnen = {
+  "19": "De school geeft vorm aan de democratische oefenplaats.",
+  "19A": "De school stimuleert sociale en maatschappelijke competenties van leerlingen.",
+  "20": "De leerling leert over samenleven in een democratische rechtsstaat.",
+  "20A": "De leerling redeneert over het belang van basiswaarden van de democratische rechtsstaat.",
+  "20B": "De leerling verkent hoe die kan omgaan met diversiteit in de samenleving.",
+  "21": "De leerling doet ervaringen op met democratische en maatschappelijke betrokkenheid.",
+  "21A": "De leerling verkent mogelijkheden om democratisch te handelen.",
+  "21B": "De leerling verkent mogelijkheden om bij te dragen aan de samenleving.",
+};
+const metZinnen = (kd: Kerndoel[], z: Zinnen): Kerndoel[] => kd.map((k) => ({
+  ...k, volledig: z[String(k.nummer)], onderdelen: k.onderdelen.map((o) => ({ ...o, volledig: z[o.code] })),
+}));
+
+export const DG_VO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: metZinnen(KERNDOELEN_VO, ZIN_DG_VO) };
+export const DG_PO: Leergebied = { id: "dg", naam: "Digitale geletterdheid", bron: SLO_DG, kerndoelen: metZinnen(KERNDOELEN_PO, ZIN_DG_PO) };
 
 /* Burgerschap, uit dezelfde kerndoelenboeken (VO derde druk april 2026, PO juli 2026).
    VO 18-20, PO 19-21: de nummers lopen door met digitale geletterdheid, dus de codes
@@ -193,5 +249,5 @@ export const BURGERSCHAP_PO: Kerndoel[] = [
   ]},
 ];
 
-export const BURGERSCHAP_VO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek VO, derde druk april 2026 (concept)", kerndoelen: BURGERSCHAP_VO };
-export const BURGERSCHAP_PO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek PO, juli 2026 (concept)", kerndoelen: BURGERSCHAP_PO };
+export const BURGERSCHAP_VO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek VO, derde druk april 2026 (concept)", kerndoelen: metZinnen(BURGERSCHAP_VO, ZIN_BURGERSCHAP_VO) };
+export const BURGERSCHAP_PO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek PO, juli 2026 (concept)", kerndoelen: metZinnen(BURGERSCHAP_PO, ZIN_BURGERSCHAP_PO) };
