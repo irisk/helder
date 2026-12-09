@@ -10,6 +10,7 @@ const verzonnen = (methode: string, code: string, jaar: number | null, leerlijn?
 export const voorbeeldcollege: SchoolConfig = {
   id: "voorbeeldcollege",
   naam: "Voorbeeldcollege",
+  sector: "vo",
   jaarLabel: "leerjaar",
   jaren: [1, 2, 3],
   kolomLabel: "vak",

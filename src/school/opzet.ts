@@ -46,7 +46,6 @@ export function leesOpzet(config: unknown): SchoolOpzet | null {
   if (!config || typeof config !== "object") return null;
   const c = config as Record<string, unknown>;
   if (c.sector !== "po" && c.sector !== "vo") return null;
-  if (c.jaarLabel !== "leerjaar" && c.jaarLabel !== "groep") return null;
   if (!Array.isArray(c.jaren) || !c.jaren.every((j) => Number.isInteger(j))) return null;
   if (!Array.isArray(c.kolommen) || c.kolommen.length === 0) return null;
   const kolommen: Kolom[] = [];
@@ -60,7 +59,7 @@ export function leesOpzet(config: unknown): SchoolOpzet | null {
   if (leergebieden.length === 0) return null;
   return {
     sector: c.sector,
-    jaarLabel: c.jaarLabel,
+    jaarLabel: c.sector === "po" ? "groep" : "leerjaar", // volgt uit sector; wat er opgeslagen staat telt niet (9 dec)
     jaren: c.jaren as number[],
     kolomLabel: isTekst(c.kolomLabel) ? c.kolomLabel : c.sector === "po" ? "vakgebied" : "vak",
     leergebieden,
@@ -74,7 +73,7 @@ export function leesOpzet(config: unknown): SchoolOpzet | null {
 export function naarSchoolConfig(id: string, naam: string, opzet: SchoolOpzet, docenten: Docent[]): SchoolConfig {
   return {
     id, naam,
-    jaarLabel: opzet.jaarLabel, jaren: opzet.jaren, kolomLabel: opzet.kolomLabel,
+    sector: opzet.sector, jaarLabel: opzet.jaarLabel, jaren: opzet.jaren, kolomLabel: opzet.kolomLabel,
     leergebieden: opzet.leergebieden, kolommen: opzet.kolommen,
     methodeDekking: opzet.methodeDekking, docenten, activiteiten: [],
   };

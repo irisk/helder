@@ -9,6 +9,7 @@ import type { SchoolConfig } from "../types";
 export const voorbeeldbasisschool: SchoolConfig = {
   id: "voorbeeldbasisschool",
   naam: "Voorbeeldbasisschool",
+  sector: "po",
   jaarLabel: "groep",
   jaren: [1, 2, 3, 4, 5, 6, 7, 8],
   kolomLabel: "vakgebied",

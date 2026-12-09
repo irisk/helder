@@ -16,8 +16,8 @@ import { LeergebiedKeuze } from "../dekkingskaart/LeergebiedKeuze";
 const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* Wat het scherm nodig heeft. In de pilot komt het uit Supabase (useLessen), in de demo uit het
-   geheugen van de browser. Zo is er één PO-scherm, geen tweede versie voor de demo. `door` is de
-   naam die iemand in de demo intypt; ingelogd zet de database de naam zelf. */
+   geheugen van de browser. Zo is er één PO-scherm, geen tweede versie voor de demo. `door` is wie
+   je bent (in de demo de voorbeeldleerkracht); ingelogd zet de database de naam zelf. */
 export type GroepData = {
   laden: boolean;
   fout: string | null;

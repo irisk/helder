@@ -58,7 +58,7 @@ function App({ school }: { school: SchoolConfig }) {
   const [nagelopenPer, setNagelopenPer] = useState<Record<string, Record<string, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopen ?? {} });
   const nagelopen = nagelopenPer[leergebied.id] ?? {};
   // PO bevestigt per groep, net als in de pilot (decisions.md, 7 dec: optie A).
-  const po = school.jaarLabel === "groep";
+  const po = school.sector === "po";
   const [nagelopenJaarPer, setNagelopenJaarPer] = useState<Record<string, Record<number, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopenJaar ?? {} });
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
   // In de demo ben je altijd iemand, alsof je bent ingelogd: nooit je naam intypen (Iris, 9 dec).
@@ -141,7 +141,7 @@ function App({ school }: { school: SchoolConfig }) {
 
 function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) => void }) {
   const { school } = useSchool();
-  const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", school.jaarLabel === "groep" ? "Mijn groep" : "Mijn vak"]] as const;
+  const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", school.sector === "po" ? "Mijn groep" : "Mijn vak"]] as const;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-breed flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2.5">

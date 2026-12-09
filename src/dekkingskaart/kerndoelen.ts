@@ -249,5 +249,20 @@ export const BURGERSCHAP_PO: Kerndoel[] = [
   ]},
 ];
 
+/* Codes moeten per sector uniek zijn over alle leergebieden: titelVan en de kaart zoeken op code.
+   Dat klopt nu doordat de SLO doornummert, maar niets dwong het af. In de dev-server breekt een
+   dubbele code meteen de pagina; in productie draait deze controle niet (9 dec). */
+export function dubbeleCodes(leergebieden: Leergebied[]): string[] {
+  const codes = leergebieden.flatMap((l) => l.kerndoelen.flatMap((k) => k.onderdelen.flatMap((o) => [o.code, ...(o.subdoelen ?? []).map((s) => s.code)])));
+  return [...new Set(codes.filter((c, i) => codes.indexOf(c) !== i))];
+}
+
 export const BURGERSCHAP_VO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek VO, derde druk april 2026 (concept)", kerndoelen: metZinnen(BURGERSCHAP_VO, ZIN_BURGERSCHAP_VO) };
 export const BURGERSCHAP_PO_LG: Leergebied = { id: "burgerschap", naam: "Burgerschap", bron: "SLO-kerndoelenboek PO, juli 2026 (concept)", kerndoelen: metZinnen(BURGERSCHAP_PO, ZIN_BURGERSCHAP_PO) };
+
+if (import.meta.env.DEV) {
+  for (const [sector, lg] of [["vo", [DG_VO, BURGERSCHAP_VO_LG]], ["po", [DG_PO, BURGERSCHAP_PO_LG]]] as const) {
+    const dubbel = dubbeleCodes([...lg]);
+    if (dubbel.length) throw new Error(`Dubbele kerndoelcodes in ${sector}: ${dubbel.join(", ")}`);
+  }
+}

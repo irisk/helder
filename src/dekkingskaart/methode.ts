@@ -1,8 +1,11 @@
-import type { Activiteit, MethodeAntwoord, SchoolConfig } from "./types";
+import type { Activiteit, MethodeAntwoord, MethodeKoppeling, SchoolConfig } from "./types";
 
 /* Methode-dekking als virtuele activiteiten: alles is één soort record. Gedeeld door de demo
    (Dekkingskaart) en de ingelogde schermen, zodat ze niet uit elkaar lopen.
-   Het id is ook de sleutel van het antwoord van de school ("we doen dit" / "doen we niet"). */
+   Het id is ook de sleutel van het antwoord van de school ("we doen dit" / "doen we niet"), en
+   staat zo in de database (methode_antwoorden.sleutel). Daarom op inhoud, niet op plek in de lijst
+   (9 dec): een regel ertussen of een andere volgorde mag een antwoord niet naar een ander hoofdstuk
+   verschuiven. Met de kolom erin, want twee vakken met dezelfde methode antwoorden elk voor zich. */
 
 export function methodeRecords(
   school: Pick<SchoolConfig, "kolommen" | "methodeDekking">,
@@ -12,8 +15,8 @@ export function methodeRecords(
 ): Activiteit[] {
   return school.kolommen.flatMap((k) => {
     const m = methode[k.id];
-    return (school.methodeDekking[m] ?? []).map((d, i): Activiteit => {
-      const id = `m-${m}-${d.code}-${i}`;
+    return (school.methodeDekking[m] ?? []).map((d): Activiteit => {
+      const id = methodeSleutel(k.id, m, d);
       const antwoord = antwoorden[id];
       return {
         id,
@@ -25,6 +28,9 @@ export function methodeRecords(
     });
   });
 }
+
+export const methodeSleutel = (kolom: string, methode: string, d: Pick<MethodeKoppeling, "code" | "jaar" | "titel">) =>
+  ["m", kolom, methode, d.code, d.jaar ?? "?", d.titel ?? ""].join("|");
 
 // Per kolom de eerste methode uit de opzet. Kiezen tussen methodes doet alleen de demo nog.
 export const eersteMethodes = (school: Pick<SchoolConfig, "kolommen">): Record<string, string> =>

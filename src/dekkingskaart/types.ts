@@ -33,7 +33,8 @@ export type Nagelopen = { door: string; op: string };
 export type SchoolConfig = {
   id: string;
   naam: string;
-  jaarLabel: "leerjaar" | "groep";
+  sector: "po" | "vo"; // de enige schakelaar tussen basisschool en middelbare school (9 dec)
+  jaarLabel: "leerjaar" | "groep"; // volgt uit sector: po = groep, vo = leerjaar
   jaren: number[];
   kolomLabel: string; // "vak", "vakgebied"
   leergebieden: Leergebied[];

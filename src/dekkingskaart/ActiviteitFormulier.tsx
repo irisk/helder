@@ -4,7 +4,7 @@ import type { ActiviteitVelden, Status } from "./types";
 import { Keuze, Knop, Veld } from "./ui";
 
 /* Eén formulier voor toevoegen en bewerken, overal hetzelfde. Verplicht: titel, jaar,
-   minstens één onderdeel, naam. De rest zit achter "Meer invullen": toevoegen moet
+   minstens één onderdeel. De naam typt niemand in: die is wie je bent. De rest zit achter "Meer invullen": toevoegen moet
    voelen als een briefje schrijven. Er is bewust geen standaardjaar: een stilzwijgend
    "leerjaar 1" levert foute data op die niemand ziet. */
 

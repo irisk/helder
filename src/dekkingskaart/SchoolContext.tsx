@@ -10,9 +10,11 @@ function maakHulpjes(school: SchoolConfig, leergebiedId: string, setLeergebied: 
   const leergebied = school.leergebieden.find((l) => l.id === leergebiedId) ?? school.leergebieden[0];
   const alleOnderdelen = school.leergebieden.flatMap((l) => l.kerndoelen.flatMap((k) => k.onderdelen));
   const onderdelen = leergebied.kerndoelen.flatMap((k) => k.onderdelen);
-  const kort = school.jaarLabel === "groep" ? "gr" : "lj";
+  const po = school.sector === "po";
+  const kort = po ? "gr" : "lj";
   return {
     school,
+    po, // basisschool: per groep bevestigen, "Mijn groep". Overal deze, nooit jaarLabel vergelijken
     leergebied,
     setLeergebied,
     onderdelen,
@@ -21,8 +23,8 @@ function maakHulpjes(school: SchoolConfig, leergebiedId: string, setLeergebied: 
     kolomVan: (id: string): Kolom => school.kolommen.find((k) => k.id === id) ?? { id, naam: id, afk: id, methodes: [] },
     jaarTekst: (jaar: number) => `${school.jaarLabel} ${jaar}`,
     // Nederlands: "het leerjaar", maar "de groep"
-    welkJaar: school.jaarLabel === "groep" ? "welke groep" : "welk leerjaar",
-    elkJaar: school.jaarLabel === "groep" ? "elke groep" : "elk leerjaar",
+    welkJaar: po ? "welke groep" : "welk leerjaar",
+    elkJaar: po ? "elke groep" : "elk leerjaar",
     jaarKort: (jaar: number | null) => (jaar === null ? `${kort}?` : `${kort}${jaar}`),
   };
 }
