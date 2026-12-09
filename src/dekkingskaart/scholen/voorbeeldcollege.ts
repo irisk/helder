@@ -37,7 +37,7 @@ export const voorbeeldcollege: SchoolConfig = {
     "Mentormethode A": [verzonnen("Mentormethode A", "23B", 1, "gegeven")],
   },
   docenten: [
-    { naam: "Joost", kolom: "ned" }, { naam: "Aisha", kolom: "ned" }, { naam: "Sanne", kolom: "eng" }, { naam: "Karim", kolom: "mm" },
+    { naam: "Aisha", kolom: "ned" }, { naam: "Joost", kolom: "ned" }, // Aisha eerst: in de demo ben je haar bij Nederlands (Iris, 9 dec) { naam: "Sanne", kolom: "eng" }, { naam: "Karim", kolom: "mm" },
     { naam: "Marieke", kolom: "bio" }, { naam: "Ton", kolom: "wis" }, { naam: "Esra", kolom: "mnt" },
   ],
   // Bewust ongelijk verdeeld in de tijd: dat is wat de kaart moet laten zien.
