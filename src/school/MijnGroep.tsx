@@ -6,6 +6,7 @@ import { watGeleden } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen } from "../dekkingskaart/types";
 import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel, Veld } from "../dekkingskaart/ui";
 import { useLessen } from "./lessen";
+import { LeergebiedKeuze } from "../dekkingskaart/LeergebiedKeuze";
 
 /* "Mijn groep" voor het PO: dezelfde gedachte als "Mijn vak", maar gedraaid. Een leerkracht
    staat bij een groep en geeft alle vakgebieden, dus de lijst is één groep, met per vakgebied
@@ -78,9 +79,12 @@ export function GroepScherm({ data, naam, naamVast = false, mijnJaren = [] }: {
       {bevestigd && <p role="status" className="mb-4">Dank je. {hoofdletter(school.jaarLabel)} {groep} staat als bevestigd, met jouw naam en de datum van vandaag.</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-titel capitalize">{school.jaarLabel} {groep}</h1>
-        <div className="w-56">
-          <Keuzelijst label={`Kies een ${school.jaarLabel}`} verborgenLabel value={String(groep)} onChange={(v) => kiesGroep(Number(v))}
-            opties={school.jaren.map((j) => ({ waarde: String(j), tekst: `${school.jaarLabel} ${j}` }))} />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <LeergebiedKeuze />
+          <div className="w-56">
+            <Keuzelijst label={`Kies een ${school.jaarLabel}`} verborgenLabel value={String(groep)} onChange={(v) => kiesGroep(Number(v))}
+              opties={school.jaren.map((j) => ({ waarde: String(j), tekst: `${school.jaarLabel} ${j}` }))} />
+          </div>
         </div>
       </div>
       <p className="mt-1.5">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LeergebiedKeuze } from "./LeergebiedKeuze";
 import { ActiviteitFormulier } from "./ActiviteitFormulier";
 import { useSchool } from "./SchoolContext";
 import { watGeleden } from "./tijd";
@@ -43,9 +44,12 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, na
     <main className="mx-auto max-w-smal px-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-titel">{kolom.naam}</h1>
-        <div className="w-56">
-          <Keuzelijst label={`Kies een ${school.kolomLabel}`} verborgenLabel value={kolom.id} onChange={setKolom}
-            opties={school.kolommen.map((k) => ({ waarde: k.id, tekst: k.naam }))} />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <LeergebiedKeuze />
+          <div className="w-56">
+            <Keuzelijst label={`Kies een ${school.kolomLabel}`} verborgenLabel value={kolom.id} onChange={setKolom}
+              opties={school.kolommen.map((k) => ({ waarde: k.id, tekst: k.naam }))} />
+          </div>
         </div>
       </div>
       <p className="mt-1.5">

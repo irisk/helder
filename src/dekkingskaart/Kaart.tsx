@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { LeergebiedKeuze } from "./LeergebiedKeuze";
 import { useSchool } from "./SchoolContext";
 import { watGeleden } from "./tijd";
 import type { Activiteit, ActiviteitVelden, Nagelopen, Onderdeel } from "./types";
@@ -77,11 +78,13 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-titel">Kerndoelen per {school.kolomLabel}</h1>
-          {school.leergebieden.length > 1 && <p className="mt-0.5 text-ink-soft">{leergebied.naam}</p>}
         </div>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+        <LeergebiedKeuze />
         <div className="flex flex-wrap items-center gap-2">
           <span className="capitalize text-ink-soft">{school.jaarLabel}</span>
           {[0, ...school.jaren].map((j) => <Keuze key={j} aan={jaar === j} onClick={() => setJaar(j)}>{j === 0 ? "Alle" : j}</Keuze>)}
+        </div>
         </div>
       </div>
 

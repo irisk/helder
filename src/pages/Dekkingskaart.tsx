@@ -9,7 +9,7 @@ import { GroepScherm } from "../school/MijnGroep";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
 import { methodeRecords } from "../dekkingskaart/methode";
 import { schoolMetId } from "../dekkingskaart/scholen";
-import { Keuze, TabKnop } from "../dekkingskaart/ui";
+import { TabKnop } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen, SchoolConfig } from "../dekkingskaart/types";
 
@@ -136,7 +136,7 @@ function App({ school }: { school: SchoolConfig }) {
 }
 
 function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) => void }) {
-  const { school, leergebied, setLeergebied } = useSchool();
+  const { school } = useSchool();
   const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", school.jaarLabel === "groep" ? "Mijn groep" : "Mijn vak"]] as const;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
@@ -148,11 +148,6 @@ function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) 
               <TabKnop key={k} aan={scherm === k} onClick={() => setScherm(k)}>{l}</TabKnop>
             ))}
           </nav>
-        )}
-        {scherm !== "opzet" && school.leergebieden.length > 1 && (
-          <div role="group" aria-label="Leergebied" className="flex flex-wrap gap-2">
-            {school.leergebieden.map((l) => <Keuze key={l.id} aan={leergebied.id === l.id} onClick={() => setLeergebied(l.id)}>{l.naam}</Keuze>)}
-          </div>
         )}
         <div className="ml-auto hidden items-center gap-4 sm:flex">
           <a href="/product" className="text-action hover:text-action-deep">Over dit product</a>

@@ -130,6 +130,24 @@ export function Keuzelijst({ label, verborgenLabel, value, onChange, opties }: {
   );
 }
 
+/* Een stille keuzelijst voor wat de hele pagina bepaalt (het leergebied). Zelfde opbouw als
+   "Leerjaar  Alle 1 2 3": een grijs label, dan de keuze in indigo. Geen wit vak, want het is
+   geen formulierveld. Een gewone <select>, dus toetsenbord en schermlezer werken vanzelf. */
+export function StilleKeuze({ label, value, onChange, opties }: { label: string; value: string; onChange: (v: string) => void; opties: { waarde: string; tekst: string }[] }) {
+  return (
+    <label className="inline-flex items-center gap-2">
+      <span className="text-ink-soft">{label}</span>
+      <span className="relative inline-flex items-center">
+        <select value={value} onChange={(e) => onChange(e.target.value)}
+          className="min-h-9 cursor-pointer appearance-none rounded-full bg-transparent [field-sizing:content] py-1 pl-3.5 pr-8 font-bold text-action transition hover:bg-action-soft">
+          {opties.map((o) => <option key={o.waarde} value={o.waarde}>{o.tekst}</option>)}
+        </select>
+        <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-action" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6l4 4 4-4" /></svg>
+      </span>
+    </label>
+  );
+}
+
 /* ---------- tekst en datum ---------- */
 
 export function Code({ code }: { code: string }) {

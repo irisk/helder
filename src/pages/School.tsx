@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
+import { SchoolProvider } from "../dekkingskaart/SchoolContext";
 import type { SchoolConfig } from "../dekkingskaart/types";
-import { Keuze, Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
+import { Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
 import { useSessie, type Lidmaatschap } from "../login/Sessie";
 import { CollegaBeheer } from "../school/CollegaBeheer";
 import { haalLeden, haalSchool, type Lid } from "../school/data";
@@ -28,8 +28,8 @@ const welkomSleutel = (userId: string, schoolId: string) => `helder-welkom-${use
 
 type Geladen = { opzet: SchoolOpzet | null; leden: Lid[]; config: SchoolConfig | null };
 
-function Balk({ lid, lidmaatschappen, tabs, scherm, setScherm, metLeergebied }: {
-  lid: Lidmaatschap; lidmaatschappen: Lidmaatschap[]; metLeergebied: boolean;
+function Balk({ lid, lidmaatschappen, tabs, scherm, setScherm }: {
+  lid: Lidmaatschap; lidmaatschappen: Lidmaatschap[];
   tabs: [Scherm, string][]; scherm: Scherm; setScherm: (s: Scherm) => void;
 }) {
   const { uitloggen } = useSessie();
@@ -43,7 +43,6 @@ function Balk({ lid, lidmaatschappen, tabs, scherm, setScherm, metLeergebied }: 
             {tabs.map(([k, l]) => <TabKnop key={k} aan={scherm === k} onClick={() => setScherm(k)}>{l}</TabKnop>)}
           </nav>
         )}
-        {metLeergebied && <LeergebiedKeuze />}
         <div className="ml-auto flex flex-wrap items-center gap-4">
           {lidmaatschappen.length > 1 ? (
             <div className="w-56">
@@ -57,17 +56,6 @@ function Balk({ lid, lidmaatschappen, tabs, scherm, setScherm, metLeergebied }: 
         </div>
       </div>
     </header>
-  );
-}
-
-// Zelfde schakelaar als op de kaart: alleen als de school meer dan één leergebied heeft.
-function LeergebiedKeuze() {
-  const { school, leergebied, setLeergebied } = useSchool();
-  if (school.leergebieden.length < 2) return null;
-  return (
-    <div role="group" aria-label="Leergebied" className="flex flex-wrap gap-2">
-      {school.leergebieden.map((l) => <Keuze key={l.id} aan={leergebied.id === l.id} onClick={() => setLeergebied(l.id)}>{l.naam}</Keuze>)}
-    </div>
   );
 }
 
@@ -166,7 +154,7 @@ export function School() {
 
   const pagina = (
     <div className="min-h-screen">
-      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} metLeergebied={["mijnvak", "kaart", "leerlijn"].includes(scherm) && !!geladen?.config} />
+      <Balk lid={lid} lidmaatschappen={lidmaatschappen} tabs={tabs} scherm={scherm} setScherm={kies} />
       {inhoud()}
     </div>
   );

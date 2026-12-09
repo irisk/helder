@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LeergebiedKeuze } from "./LeergebiedKeuze";
 import { ActiviteitFormulier } from "./ActiviteitFormulier";
 import { useSchool } from "./SchoolContext";
 import type { Activiteit, ActiviteitVelden } from "./types";
@@ -16,7 +17,7 @@ export function Leerlijn({ alles, naam, naamVast = false, voegToe, bewerk }: {
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
 }) {
-  const { school, leergebied, onderdelen, jaarTekst } = useSchool();
+  const { school, onderdelen, jaarTekst } = useSchool();
   const [open, setOpen] = useState<Open | null>(null);
   const [kolom, setKolom] = useState(school.kolommen[0].id);
   const lijn = alles.filter((a) => a.inLeerlijn && a.antwoord?.waarde !== "nee");
@@ -28,9 +29,12 @@ export function Leerlijn({ alles, naam, naamVast = false, voegToe, bewerk }: {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-titel">Leerlijn</h1>
-          <p className="mt-0.5 text-ink-soft">{school.leergebieden.length > 1 && <>{leergebied.naam}. </>}Wat jullie hebben afgesproken, per onderdeel en per {school.jaarLabel}.</p>
+          <p className="mt-0.5 text-ink-soft">Wat jullie hebben afgesproken, per onderdeel en per {school.jaarLabel}.</p>
         </div>
-        <Knop onClick={() => setOpen({ jaar: null })}>Les toevoegen</Knop>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <LeergebiedKeuze />
+          <Knop onClick={() => setOpen({ jaar: null })}>Les toevoegen</Knop>
+        </div>
       </div>
       <div className="overflow-x-auto rounded-kaart border border-line bg-surface">
         <div style={{ minWidth: 260 + kolommen.length * 210 }}>
