@@ -32,6 +32,7 @@ export default {
         smal: '760px',
         breed: '1400px',
         paneel: '560px',
+        formulier: '420px',
         regel: '72ch',
       },
       boxShadow: {

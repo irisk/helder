@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { meervoud } from "../dekkingskaart/taal";
 import { Keuze, Knop, knopKlas, Veld } from "../dekkingskaart/ui";
 import { slaOpzetOp, type RuweOpzet } from "./data";
 import { LEERGEBIEDEN, naarRuw, type SchoolOpzet } from "./opzet";
@@ -79,7 +80,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
     if (!jaren.length) return setFout(`Kies minstens één ${jaarWoord}.`);
     if (!vakken.length) return setFout(`Kies minstens één ${vakWoord}.`);
     if (vakken.some((v) => !v.naam.trim())) return setFout(`Elk ${vakWoord} heeft een naam nodig.`);
-    if (new Set(vakken.map((v) => v.naam.trim().toLowerCase())).size < vakken.length) return setFout(`Twee ${vo ? "vakken" : "vakgebieden"} hebben dezelfde naam.`);
+    if (new Set(vakken.map((v) => v.naam.trim().toLowerCase())).size < vakken.length) return setFout(`Twee ${meervoud(vakWoord)} hebben dezelfde naam.`);
     if (!leergebieden.length) return setFout("Kies minstens één leergebied.");
     const ruw: RuweOpzet = {
       sector, jaarLabel: vo ? "leerjaar" : "groep", kolomLabel: vakWoord,
@@ -138,7 +139,7 @@ export function OpzetInvullen({ schoolId, schoolNaam, opzet, onKlaar, onAnnuleer
 
             <section>
               <h2 className="text-kop">Welke leergebieden?</h2>
-              <p className="mt-1 text-ink-soft">De kerndoelen waar jullie naar kijken. Je kunt tussen de twee wisselen op de kaart.</p>
+              <p className="mt-1 text-ink-soft">De kerndoelen waar jullie naar kijken. Kies je er meer dan één, dan wissel je ertussen op de kaart.</p>
               <div role="group" aria-label="Leergebieden" className="mt-2 flex flex-wrap gap-2">
                 {LEERGEBIEDEN[sector].map((l) => <Keuze key={l.id} aan={leergebieden.includes(l.id)} onClick={() => setLeergebieden(wissel(leergebieden, l.id))}>{l.naam}</Keuze>)}
               </div>

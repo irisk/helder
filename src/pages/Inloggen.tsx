@@ -16,7 +16,7 @@ export function InlogKader({ titel, children }: { titel: string; children: React
       </header>
       <main className="mx-auto w-full max-w-smal flex-1 px-6 pb-10">
         <h1 className="text-titel">{titel}</h1>
-        <div className="mt-6 max-w-[420px] space-y-4">{children}</div>
+        <div className="mt-6 max-w-formulier space-y-4">{children}</div>
       </main>
       <Voettekst />
     </div>

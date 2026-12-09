@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { ActiviteitFormulier } from "../dekkingskaart/ActiviteitFormulier";
-import { hoofdletter, KlaarRij, MethodeAntwoordKeuze, NalopenKop, Ontbreekt } from "../dekkingskaart/Nalopen";
+import { KlaarRij, MethodeAntwoordKeuze, NalopenKop, Ontbreekt } from "../dekkingskaart/Nalopen";
+import { hoofdletter } from "../dekkingskaart/taal";
 import { useRecords } from "../dekkingskaart/records";
 import { useSchool } from "../dekkingskaart/SchoolContext";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen } from "../dekkingskaart/types";
-import { herkomst, Keuzelijst, Knop, LijstRegel } from "../dekkingskaart/ui";
+import { herkomst, Keuzelijst, Knop, LijstRegel, Laden } from "../dekkingskaart/ui";
 import { useLessen } from "./lessen";
 
 /* "Mijn groep" voor het PO: dezelfde gedachte als "Mijn vak", maar gedraaid. Een leerkracht
@@ -25,7 +26,7 @@ export type GroepData = {
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
   beantwoord: (sleutel: string, waarde: MethodeAntwoord["waarde"], door: string) => void;
-  bevestigGroep: (leergebiedId: string, jaar: number, door: string) => void;
+  bevestigGroep: (leergebiedId: string, jaar: number, door: string) => void | Promise<boolean>; // pilot: false als het niet lukte
 };
 
 export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string; mijnNaam: string; mijnJaren: number[] }) {
@@ -50,7 +51,7 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
   // Een record zonder groep tonen we ook: anders valt het stil weg. De details zeggen dat de groep niet bekend is.
   const regels = useMemo(() => alles.filter((a) => a.jaar === groep || a.jaar === null), [alles, groep]);
 
-  if (data.laden) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
+  if (data.laden) return <Laden />;
 
   const nagelopen = data.nagelopenJaarPer[leergebied.id]?.[groep];
   const perVak = school.kolommen.map((k) => ({ k, rij: regels.filter((a) => a.kolom === k.id) }));
@@ -99,7 +100,7 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
         )}
       </div>
 
-      <KlaarRij wat={`${school.jaarLabel} ${groep}`} onKlaar={() => { data.bevestigGroep(leergebied.id, groep, naam); setBevestigd(true); }} gaten={gaten} setGaten={setGaten} />
+      <KlaarRij wat={`${school.jaarLabel} ${groep}`} onKlaar={async () => { if ((await data.bevestigGroep(leergebied.id, groep, naam)) !== false) setBevestigd(true); }} gaten={gaten} setGaten={setGaten} />
       {gaten && <Ontbreekt regels={regels} anders={`Een andere ${school.jaarLabel}`} />}
     </main>
   );

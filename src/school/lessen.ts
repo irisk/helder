@@ -73,6 +73,7 @@ export function useLessen(schoolId: string, mijnNaam: string) {
     const { error } = await actie();
     setFout(error ? FOUT : null);
     await laad();
+    return !error; // zodat een scherm pas "Dank je" zegt als het echt is opgeslagen
   };
 
   const db = supabase!;

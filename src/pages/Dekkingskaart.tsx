@@ -11,7 +11,7 @@ import { useRecords } from "../dekkingskaart/records";
 import { schoolMetId } from "../dekkingskaart/scholen";
 import { TabKnop } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
-import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen, SchoolConfig } from "../dekkingskaart/types";
+import type { Activiteit, ActiviteitVelden, Docent, MethodeAntwoord, Nagelopen, SchoolConfig } from "../dekkingskaart/types";
 
 /* ============================================================================
    Helder: de kerndoelen dekkingskaart
@@ -47,7 +47,7 @@ export function Dekkingskaart() {
 }
 
 function App({ school }: { school: SchoolConfig }) {
-  const { kolomVan, leergebied } = useSchool();
+  const { kolomVan, leergebied, jaarTekst } = useSchool();
   const [scherm, setScherm] = useState<Scherm>("opzet");
   const [methode, setMethode] = useState<Record<string, string>>(
     () => Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]]))
@@ -68,6 +68,9 @@ function App({ school }: { school: SchoolConfig }) {
   // In de demo ben je in "Mijn vak" een docent van dat vak, alsof je bent ingelogd: de eerste
   // docent, of wie je bij Collega's opende. Een vak zonder docent: dan ben je de voorbeelddocent.
   const [geopend, setGeopend] = useState<Record<string, string>>({});
+  // PO: wie je bent in "Mijn groep". Standaard de voorbeeldleerkracht, of wie je bij Collega's opende.
+  const [leerkracht, setLeerkracht] = useState(() => ({ naam: ik, jaar: school.voorbeeldLeerkracht?.jaar ?? school.jaren[0] }));
+  const [bedankt, setBedankt] = useState(false); // net "Klaar" gezegd in Mijn vak: de bevestiging staat op dat scherm
   const docentNaam = geopend[docentKolom] ?? school.docenten.find((d) => d.kolom === docentKolom)?.naam ?? ik;
 
   const { alles, laatstBijgewerkt } = useRecords(activiteiten, antwoorden, methode);
@@ -79,7 +82,7 @@ function App({ school }: { school: SchoolConfig }) {
   };
   const klaar = (door: string) => {
     setNagelopenPer((p) => ({ ...p, [leergebied.id]: { ...(p[leergebied.id] ?? {}), [docentKolom]: { door, op: vandaagISO() } } }));
-    setScherm("kaart");
+    setBedankt(true); // blijf op het scherm, net als in de pilot (design review, 9 dec)
   };
 
   const voegToe = (kolom: string, v: ActiviteitVelden) => {
@@ -101,6 +104,14 @@ function App({ school }: { school: SchoolConfig }) {
     },
   };
 
+  // Collega's: per persoon waar ze staan en hoe dat ervoor staat. VO per vak, PO per groep.
+  const stand = (p: Docent) => {
+    const jaar = p.jaren?.[0];
+    if (!po || jaar === undefined) return { waar: kolomVan(p.kolom).naam, laatst: laatstBijgewerkt(p.kolom), bevestigd: po ? undefined : nagelopen[p.kolom] };
+    const eigen = alles.filter((a) => a.bron === "docent" && a.jaar !== null && p.jaren!.includes(a.jaar)).map((a) => a.op).sort();
+    return { waar: jaarTekst(jaar), laatst: eigen.length ? eigen[eigen.length - 1] : null, bevestigd: nagelopenJaarPer[leergebied.id]?.[jaar] };
+  };
+
   return (
     <div className="min-h-screen">
       <TopBar scherm={scherm} setScherm={setScherm} />
@@ -112,18 +123,22 @@ function App({ school }: { school: SchoolConfig }) {
       )}
       {scherm === "leerlijn" && <Leerlijn alles={alles} naam={ik} voegToe={voegToe} bewerk={bewerk} />}
       {scherm === "uitnodigen" && (
-        <Collegas laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen}
-          onOpen={(k, n) => { setDocentKolom(k); setGeopend((g) => ({ ...g, [k]: n })); setScherm("docent"); }}
+        <Collegas stand={stand}
+          onOpen={(p) => {
+            if (po) setLeerkracht({ naam: p.naam, jaar: p.jaren?.[0] ?? school.jaren[0] });
+            else { setDocentKolom(p.kolom); setGeopend((g) => ({ ...g, [p.kolom]: p.naam })); }
+            setBedankt(false); setScherm("docent");
+          }}
           onTerug={() => setScherm("kaart")} />
       )}
-      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={ik}
-        alsWie={school.voorbeeldLeerkracht && `${school.voorbeeldLeerkracht.naam}, leerkracht van groep ${school.voorbeeldLeerkracht.jaar}`}
-        mijnJaren={school.voorbeeldLeerkracht ? [school.voorbeeldLeerkracht.jaar] : []} />}
+      {scherm === "docent" && po && <GroepScherm key={`${leergebied.id}-${leerkracht.naam}`} data={groepData} naam={leerkracht.naam}
+        alsWie={`${leerkracht.naam}, leerkracht van ${jaarTekst(leerkracht.jaar)}`} mijnJaren={[leerkracht.jaar]} />}
       {scherm === "docent" && !po && (
         <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={docentNaam}
-          alsWie={`${docentNaam}, docent ${kolomVan(docentKolom).naam}`}
-          nagelopen={nagelopen[docentKolom]} setKolom={setDocentKolom}
-          voegToe={voegToe} bewerk={bewerk} beantwoord={beantwoord} klaar={klaar} />
+          alsWie={`${docentNaam}, docent ${kolomVan(docentKolom).naam}`} bedankt={bedankt}
+          nagelopen={nagelopen[docentKolom]} setKolom={(k) => { setBedankt(false); setDocentKolom(k); }}
+          voegToe={(k, v) => { setBedankt(false); voegToe(k, v); }} bewerk={(id, v) => { setBedankt(false); bewerk(id, v); }}
+          beantwoord={(id, w, d) => { setBedankt(false); beantwoord(id, w, d); }} klaar={klaar} />
       )}
     </div>
   );

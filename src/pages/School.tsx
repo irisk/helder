@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { SchoolProvider } from "../dekkingskaart/SchoolContext";
 import type { SchoolConfig } from "../dekkingskaart/types";
-import { Keuzelijst, knopKlas, TabKnop } from "../dekkingskaart/ui";
+import { Keuzelijst, knopKlas, TabKnop, Laden } from "../dekkingskaart/ui";
 import { useSessie, type Lidmaatschap } from "../login/Sessie";
 import { CollegaBeheer } from "../school/CollegaBeheer";
 import { haalLeden, haalSchool, type Lid } from "../school/data";
@@ -129,7 +129,7 @@ export function School() {
   };
 
   const inhoud = () => {
-    if (!geladen) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
+    if (!geladen) return <Laden />;
     const { opzet, leden, config } = geladen;
     if (scherm === "welkom") {
       if (coordinator) return <Welkom school={lid.school} ingericht={!!config} onVerder={() => kies("opzet")} />;

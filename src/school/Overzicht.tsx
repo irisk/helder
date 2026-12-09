@@ -1,4 +1,5 @@
 import { Kaart } from "../dekkingskaart/Kaart";
+import { Laden } from "../dekkingskaart/ui";
 import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { useRecords } from "../dekkingskaart/records";
 import { useSchool } from "../dekkingskaart/SchoolContext";
@@ -15,7 +16,7 @@ export function Overzicht({ schoolId, mijnNaam, scherm, perGroep }: {
   const data = useLessen(schoolId, mijnNaam);
   const { alles, laatstBijgewerkt } = useRecords(data.activiteiten, data.antwoorden);
 
-  if (data.laden) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
+  if (data.laden) return <Laden breed />;
 
 
   return (

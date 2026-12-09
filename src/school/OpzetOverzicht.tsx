@@ -1,4 +1,5 @@
 import { Knop } from "../dekkingskaart/ui";
+import { hoofdletter, meervoud } from "../dekkingskaart/taal";
 import type { SchoolOpzet } from "./opzet";
 
 /* De opzet van de school in één oogopslag. Aanpassen gaat via OpzetInvullen; alleen de
@@ -14,16 +15,15 @@ function Regel({ label, children }: { label: string; children: React.ReactNode }
 }
 
 export function OpzetOverzicht({ opzet, gelukt, onAanpassen, onVerder }: { opzet: SchoolOpzet; gelukt?: string | null; onAanpassen: () => void; onVerder: () => void }) {
-  const hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
     <main className="mx-auto max-w-smal px-6 py-8">
       {gelukt && <p role="status" className="mb-4">{gelukt}</p>}
       <h1 className="text-titel">De opzet van je school</h1>
       <p className="mt-2">Hierop zijn de kaart en de schermen van je collega's gebouwd.</p>
       <div className="mt-5 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-        <Regel label={hoofd(opzet.jaarLabel === "groep" ? "groepen" : "leerjaren")}>{opzet.jaren.join(", ")}</Regel>
+        <Regel label={hoofdletter(meervoud(opzet.jaarLabel))}>{opzet.jaren.join(", ")}</Regel>
         <Regel label="Leergebieden">{opzet.leergebieden.map((l) => l.naam).join(", ")}</Regel>
-        <Regel label={hoofd(opzet.kolomLabel === "vakgebied" ? "vakgebieden" : "vakken")}>
+        <Regel label={hoofdletter(meervoud(opzet.kolomLabel))}>
           <ul className="space-y-1">
             {opzet.kolommen.map((k) => (
               <li key={k.id}>

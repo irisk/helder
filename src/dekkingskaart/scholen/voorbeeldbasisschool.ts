@@ -27,8 +27,9 @@ export const voorbeeldbasisschool: SchoolConfig = {
     "Zaakvakkenmethode C": [{ code: "24C", jaar: 8, bron: "verzonnen voorbeeld", titel: "Thema over technologie en samenleving" }],
   },
   docenten: [
-    { naam: "Noor", kolom: "taal" }, { naam: "Daan", kolom: "taal" }, { naam: "Noor", kolom: "rek" },
-    { naam: "Fatima", kolom: "wo" }, { naam: "Lars", kolom: "mak" }, { naam: "Fatima", kolom: "proj" },
+    // Een leerkracht staat bij een groep en geeft alle vakgebieden; `kolom` is waar hun voorbeeldles valt.
+    { naam: "Daan", kolom: "taal", jaren: [4] }, { naam: "Lars", kolom: "mak", jaren: [5] },
+    { naam: "Fatima", kolom: "proj", jaren: [6] }, { naam: "Noor", kolom: "taal", jaren: [7] },
   ],
   activiteiten: [
     { id: "b1", inLeerlijn: true, status: "gepland", titel: "Blokjes programmeren met een robotje", kolom: "mak", jaar: 5, codes: ["23B"], bron: "docent", door: "Lars", docent: "Lars", op: dagenTerug(12), duur: "4 lessen" },

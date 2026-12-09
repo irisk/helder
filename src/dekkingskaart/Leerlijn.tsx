@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LeergebiedKeuze } from "./LeergebiedKeuze";
 import { ActiviteitFormulier } from "./ActiviteitFormulier";
 import { useSchool } from "./SchoolContext";
+import { hoofdletter } from "./taal";
 import type { Activiteit, ActiviteitVelden } from "./types";
 import { Code, Keuzelijst, Knop, LesKaart } from "./ui";
 
@@ -71,7 +72,7 @@ export function Leerlijn({ alles, naam, voegToe, bewerk }: {
               key={`${open.bezig?.id ?? "nieuw"}-${open.code}-${open.jaar}`}
               kop={open.bezig ? "Les bewerken" : "Les toevoegen"}
               boven={open.bezig ? undefined : (
-                <Keuzelijst label={school.kolomLabel === "vakgebied" ? "Vakgebied" : "Vak"} value={kolom} onChange={setKolom}
+                <Keuzelijst label={hoofdletter(school.kolomLabel)} value={kolom} onChange={setKolom}
                   opties={school.kolommen.map((k) => ({ waarde: k.id, tekst: k.naam }))} />
               )}
               begin={open.bezig ?? { jaar: open.jaar, codes: open.code ? [open.code] : [], inLeerlijn: true, status: "gepland" }}

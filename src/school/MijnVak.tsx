@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Laden } from "../dekkingskaart/ui";
 import { DocentModus } from "../dekkingskaart/DocentModus";
 import { eersteMethodes } from "../dekkingskaart/methode";
 import { useRecords } from "../dekkingskaart/records";
@@ -17,13 +18,12 @@ export function MijnVak({ schoolId, mijnNaam, mijnKolommen }: { schoolId: string
   const { alles } = useRecords(data.activiteiten, data.antwoorden);
   const regels = useMemo(() => alles.filter((a) => a.kolom === kolomId), [alles, kolomId]);
 
-  if (data.laden) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
+  if (data.laden) return <Laden />;
   const kolom = school.kolommen.find((k) => k.id === kolomId)!;
 
   return (
     <>
       {data.fout && <p role="alert" className="mx-auto max-w-smal px-6 pt-6">{data.fout}</p>}
-      {bevestigd && <p role="status" className="mx-auto max-w-smal px-6 pt-6">Dank je. {kolom.naam} staat als bevestigd, met jouw naam en de datum van vandaag.</p>}
       <DocentModus
         key={`${kolomId}-${leergebied.id}`}
         kolom={kolom} methode={eersteMethodes(school)[kolomId]} regels={regels}
@@ -33,7 +33,8 @@ export function MijnVak({ schoolId, mijnNaam, mijnKolommen }: { schoolId: string
         voegToe={(k, v) => { setBevestigd(false); data.voegToe(k, v); }}
         bewerk={(id, v) => { setBevestigd(false); data.bewerk(id, v); }}
         beantwoord={(id, w) => data.beantwoord(id, w)}
-        klaar={() => { data.bevestig(leergebied.id, kolomId); setBevestigd(true); }}
+        bedankt={bevestigd}
+        klaar={async () => { if (await data.bevestig(leergebied.id, kolomId)) setBevestigd(true); }}
       />
     </>
   );

@@ -15,7 +15,8 @@ export type Leergebied = { id: string; naam: string; bron: string; kerndoelen: K
 // Een kolom op de kaart. Meestal een vak, maar een breekweek werkt net zo.
 export type Kolom = { id: string; naam: string; afk: string; methodes: string[] };
 
-export type Docent = { naam: string; kolom: string };
+// PO: `jaren` zijn de groepen van een leerkracht. Daarop toont Collega's wie bij welke groep staat.
+export type Docent = { naam: string; kolom: string; jaren?: number[] };
 
 // Wat een methode volgens een bron raakt. `jaar: null` betekent: niet bekend.
 export type MethodeKoppeling = {

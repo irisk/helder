@@ -84,5 +84,3 @@ export function Ontbreekt({ regels, anders }: {
     </section>
   );
 }
-
-export const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

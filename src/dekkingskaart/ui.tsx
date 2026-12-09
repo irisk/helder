@@ -229,3 +229,8 @@ export function Voettekst() {
     </footer>
   );
 }
+
+// Eén laadscherm, zodat het overal even breed is als de pagina die eraan komt.
+export function Laden({ breed = false }: { breed?: boolean }) {
+  return <main className={`mx-auto ${breed ? "max-w-breed" : "max-w-smal"} px-6 py-8 text-ink-soft`}>Even laden…</main>;
+}

@@ -27,7 +27,7 @@ function PlekKeuze({ opzet, plek, setPlek }: { opzet: SchoolOpzet; plek: Plek; s
         </div>
       </div>
       <label className="flex items-center gap-2">
-        <input type="checkbox" checked={plek.rol === "coordinator"} onChange={(e) => setPlek({ ...plek, rol: e.target.checked ? "coordinator" : "docent" })} className="h-4 w-4 accent-action" />
+        <input type="checkbox" checked={plek.rol === "coordinator"} onChange={(e) => setPlek({ ...plek, rol: e.target.checked ? "coordinator" : "docent" })} className="accent-action" />
         Ook coördinator: mag collega's toevoegen en wijzigen
       </label>
     </div>
@@ -135,8 +135,8 @@ function LidRegel({ lid, ik, opzet, schoolId, onWijziging }: { lid: Lid; ik: boo
         </div>
         {stand === "rust" && (
           <div className="flex shrink-0 items-center gap-2">
-            <Knop soort="stil" onClick={() => setStand("wijzig")}>Wijzig</Knop>
-            {!ik && <Knop soort="stil" onClick={() => setStand("verwijder")}>Verwijder</Knop>}
+            <Knop soort="stil" onClick={() => setStand("wijzig")}>Wijzigen</Knop>
+            {!ik && <Knop soort="stil" onClick={() => setStand("verwijder")}>Verwijderen</Knop>}
           </div>
         )}
       </div>

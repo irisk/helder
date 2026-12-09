@@ -9,9 +9,10 @@ import { herkomst, Keuze, Knop, LijstRegel } from "./ui";
    een lijst van wat ontbreekt. "Klaar" markeert de kolom als bevestigd; daar leest de kaart
    zijn schaduw uit. */
 
-export function DocentModus({ kolom, methode, regels, naam, alsWie, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
+export function DocentModus({ kolom, methode, regels, naam, alsWie, bedankt = false, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
   kolom: Kolom; methode?: string; regels: Activiteit[]; naam: string; nagelopen?: Nagelopen;
   alsWie?: string; // demo: wie je bent, alsof je bent ingelogd (Iris, 9 dec)
+  bedankt?: boolean; // net bevestigd: de bevestiging staat op dit scherm, in demo en pilot gelijk
   setKolom: (k: string) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
@@ -33,6 +34,7 @@ export function DocentModus({ kolom, methode, regels, naam, alsWie, nagelopen, s
 
   return (
     <main className="mx-auto max-w-smal px-6 py-6">
+      {bedankt && <p role="status" className="mb-4">Dank je. {kolom.naam} staat als bevestigd, met jouw naam en de datum van vandaag.</p>}
       <NalopenKop titel={kolom.naam} alsWie={alsWie} leeg={!regels.length} nagelopen={nagelopen}
         kiezer={{ label: `Kies een ${school.kolomLabel}`, value: kolom.id, onChange: setKolom, opties: school.kolommen.map((k) => ({ waarde: k.id, tekst: k.naam })) }} />
 
