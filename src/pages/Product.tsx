@@ -40,7 +40,7 @@ export function Product() {
       <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-smal items-center gap-4 px-6 py-2.5">
           <Link to="/" className="text-kop text-action">Helder</Link>
-          <Link to="/dekkingskaart" className={`ml-auto ${knopKlas("hoofd")}`}>
+          <Link to="/dekkingskaart/voorbeeldcollege" className={`ml-auto ${knopKlas("hoofd")}`}>
             Open het prototype
           </Link>
         </div>
@@ -121,7 +121,7 @@ export function Product() {
             Het prototype staat open met een verzonnen school erin. Klik erdoorheen en zeg wat er niet klopt, of wat je zou missen als je het morgen zou gebruiken.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/dekkingskaart" className={knopKlas("hoofd")}>
+            <Link to="/dekkingskaart/voorbeeldcollege" className={knopKlas("hoofd")}>
               Open het prototype
             </Link>
             <Link to="/over" className={knopKlas("tweede")}>

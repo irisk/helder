@@ -203,7 +203,7 @@ export function Voettekst() {
       <div className="mx-auto flex max-w-smal flex-wrap items-center justify-between gap-3 px-6 py-6 text-klein text-ink-soft">
         <div><span className="font-semibold text-ink">Helder</span>, een initiatief van Iris van de Kieft</div>
         <div className="flex flex-wrap items-center gap-4">
-          <Link to="/dekkingskaart" className="text-action hover:text-action-deep">Dekkingskaart</Link>
+          <Link to="/dekkingskaart/voorbeeldcollege" className="text-action hover:text-action-deep">Dekkingskaart</Link>
           <Link to="/privacy" className="text-action hover:text-action-deep">Privacy</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-action hover:text-action-deep">{CONTACT_EMAIL}</a>
         </div>

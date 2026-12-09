@@ -37,7 +37,7 @@ export function Dekkingskaart() {
       <div className="min-h-screen">
         <main className="mx-auto max-w-smal px-6 py-16">
           <h1 className="text-titel">Deze school bestaat hier niet</h1>
-          <p className="mt-2"><a href="/dekkingskaart" className="font-semibold text-action hover:text-action-deep">Naar het voorbeeld</a></p>
+          <p className="mt-2"><a href="/dekkingskaart/voorbeeldcollege" className="font-semibold text-action hover:text-action-deep">Naar het voorbeeld</a></p>
         </main>
       </div>
     );

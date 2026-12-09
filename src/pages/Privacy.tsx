@@ -25,7 +25,7 @@ export function Privacy() {
       <main className="mx-auto max-w-smal px-6 pb-10">
         <h1 className="text-titel">Privacy</h1>
         <p className="mt-2 pb-6">
-          Helder geeft een school overzicht van wat ze doet met de kerndoelen. Het voorbeeld op <Link to="/dekkingskaart" className="text-action hover:text-action-deep">/dekkingskaart</Link> slaat niets op. Wie door een school is uitgenodigd, logt in. Dan bewaart Helder wel gegevens. Hieronder staat welke.
+          Helder geeft een school overzicht van wat ze doet met de kerndoelen. De voorbeelden, een <Link to="/dekkingskaart/voorbeeldcollege" className="text-action hover:text-action-deep">middelbare school</Link> en een <Link to="/dekkingskaart/voorbeeldbasisschool" className="text-action hover:text-action-deep">basisschool</Link>, slaan niets op. Wie door een school is uitgenodigd, logt in. Dan bewaart Helder wel gegevens. Hieronder staat welke.
         </p>
 
         <Blok titel="Geen leerlinggegevens">

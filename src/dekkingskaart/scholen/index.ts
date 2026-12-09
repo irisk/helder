@@ -7,4 +7,4 @@ import { voorbeeldcollege } from "./voorbeeldcollege";
    deze repo. */
 const SCHOLEN: SchoolConfig[] = [voorbeeldcollege, voorbeeldbasisschool];
 
-export const schoolMetId = (id?: string) => SCHOLEN.find((s) => s.id === (id ?? voorbeeldcollege.id));
+export const schoolMetId = (id?: string) => SCHOLEN.find((s) => s.id === id);

@@ -26,9 +26,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Over />} />
         <Route path="/over" element={<Over />} />
-        <Route path="/dekkingskaart/:schoolId?" element={<Dekkingskaart />} />
+        {/* Each demo school has its own address (9 Dec). The bare one is in mails and links, so it keeps working. */}
+        <Route path="/dekkingskaart" element={<Navigate to="/dekkingskaart/voorbeeldcollege" replace />} />
+        <Route path="/dekkingskaart/:schoolId" element={<Dekkingskaart />} />
         {/* old address, went out by email on 22 Sept, so it has to keep working */}
-        <Route path="/dekkingsscan" element={<Navigate to="/dekkingskaart" replace />} />
+        <Route path="/dekkingsscan" element={<Navigate to="/dekkingskaart/voorbeeldcollege" replace />} />
         <Route path="/lagen" element={<Lagen />} />
         <Route path="/product" element={<Product />} />
         <Route path="/privacy" element={<Privacy />} />

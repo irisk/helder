@@ -20,7 +20,7 @@ export function Over() {
             <p className="mt-4">Ik ben Iris. Ik onderzoek hoe jongeren kritisch en gezond met technologie leren omgaan, en of ik daar iets voor kan bouwen.</p>
             <p className="mt-3">In gesprekken met docenten, coördinatoren en ICT-coaches kwam één ding steeds terug dat nog niet bestaat: een overzicht van welke kerndoelen digitale geletterdheid in welke lessen aan bod komen. Daar werk ik nu aan.</p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Link to="/dekkingskaart" className={knopKlas("hoofd")}>Probeer de dekkingskaart</Link>
+              <Link to="/dekkingskaart/voorbeeldcollege" className={knopKlas("hoofd")}>Probeer de dekkingskaart</Link>
               <Link to="/product" className={knopKlas("tweede")}>Wat het is</Link>
             </div>
             <p className="mt-2 text-klein text-ink-soft">Prototype met een verzonnen school erin</p>
