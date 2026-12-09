@@ -8,14 +8,13 @@ import { Keuze, Knop, Veld } from "./ui";
    voelen als een briefje schrijven. Er is bewust geen standaardjaar: een stilzwijgend
    "leerjaar 1" levert foute data op die niemand ziet. */
 
-export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVast = false, kolomId, toonCodes, onOpslaan, onAnnuleer }: {
+export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, kolomId, toonCodes, onOpslaan, onAnnuleer }: {
   kop: string;
   boven?: ReactNode; // extra veld direct onder de kop
 
   begin?: Partial<ActiviteitVelden>;
   bewerken?: boolean;
-  naam: string;
-  naamVast?: boolean; // ingelogd: de naam komt uit de login, er is geen veld voor
+  naam: string; // wie je bent: uit de login, of in de demo de voorbeelddocent. Nooit intypen (Iris, 9 dec)
   kolomId: string;
   toonCodes: boolean; // docenten kiezen op titel; de code is geen invoer
   onOpslaan: (v: ActiviteitVelden) => void;
@@ -31,7 +30,6 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
   const [uitleg, setUitleg] = useState(begin?.toelichting ?? "");
   const [inLeerlijn, setInLeerlijn] = useState(begin?.inLeerlijn ?? false);
   const [status, setStatus] = useState<Status>(begin?.status ?? "gepland");
-  const [door, setDoor] = useState(naam);
   const [geprobeerd, setGeprobeerd] = useState(false);
   const [meer, setMeer] = useState(!!(begin?.toelichting || begin?.inLeerlijn));
 
@@ -39,7 +37,6 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
     !titel.trim() && "een titel",
     jaar === null && `een ${school.jaarLabel}`,
     !codes.length && "minstens één onderdeel",
-    !door.trim() && "je naam",
   ].filter(Boolean) as string[];
 
   const wissel = (l: string[], c: string) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]);
@@ -50,14 +47,13 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
   const opslaan = () => {
     if (mist.length) { setGeprobeerd(true); return; }
     onOpslaan({
-      titel: titel.trim(), jaar, codes, door: door.trim(), toelichting: uitleg.trim() || undefined,
+      titel: titel.trim(), jaar, codes, door: naam, toelichting: uitleg.trim() || undefined,
       subdoelen: subdoelen.length ? subdoelen : undefined,
       inLeerlijn, status: inLeerlijn ? status : undefined,
     });
     if (!bewerken) { setTitel(""); setJaar(null); setCodes([]); setSubdoelen([]); setUitleg(""); setInLeerlijn(false); setMeer(false); }
     setGeprobeerd(false);
   };
-  const namen = [...new Set(school.docenten.filter((d) => d.kolom === kolomId).map((d) => d.naam))];
   const gekozenMetSubdoelen = onderdelen.filter((o) => codes.includes(o.code) && o.subdoelen?.length);
 
   return (
@@ -91,12 +87,6 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
           </div>
         </div>
       ))}
-      {!naamVast && (
-        <>
-          <Veld label="Ingevuld door" value={door} onChange={setDoor} list={`namen-${kolomId}`} placeholder="Je naam" />
-          <datalist id={`namen-${kolomId}`}>{namen.map((n) => <option key={n} value={n} />)}</datalist>
-        </>
-      )}
 
       {meer ? (
         <div className="space-y-3.5">

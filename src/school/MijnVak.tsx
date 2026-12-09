@@ -30,7 +30,7 @@ export function MijnVak({ schoolId, mijnNaam, mijnKolommen }: { schoolId: string
       <DocentModus
         key={`${kolomId}-${leergebied.id}`}
         kolom={kolom} methode={methode[kolomId]} regels={regels}
-        naam={mijnNaam} naamVast
+        naam={mijnNaam}
         nagelopen={data.nagelopenPer[leergebied.id]?.[kolomId]}
         setKolom={(k) => { setKolomId(k); setBevestigd(false); }}
         voegToe={(k, v) => { setBevestigd(false); data.voegToe(k, v); }}

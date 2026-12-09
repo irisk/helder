@@ -7,9 +7,8 @@ import { BevestigWeg, Code, herkomst, Keuze, Knop, LijstRegel } from "./ui";
 
 /* Hier gebeurt het lezen, toevoegen en bewerken van één vak. */
 
-export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, naamVast = false, naVerwijderen, onSluit, setViaCode, voegToe, bewerk, verwijder }: {
+export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, naVerwijderen, onSluit, setViaCode, voegToe, bewerk, verwijder }: {
   kolom: Kolom; regels: Activiteit[]; laatst: string | null; bevestigd?: Nagelopen; viaCode: string | null; naam: string; onSluit: () => void;
-  naamVast?: boolean; // ingelogd: de naam komt uit de login
   naVerwijderen?: string; // extra zin bij de bevestiging, bijv. dat Iris een les kan terugzetten
   setViaCode: (c: string | null) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
@@ -85,7 +84,7 @@ export function VakPaneel({ kolom, regels, laatst, bevestigd, viaCode, naam, naa
                 key={bezig?.id ?? "nieuw"}
                 kop={bezig ? "Les bewerken" : "Les toevoegen"}
                 begin={bezig ?? undefined} bewerken={!!bezig}
-                naam={naam} naamVast={naamVast} kolomId={kolom.id} toonCodes
+                naam={naam} kolomId={kolom.id} toonCodes
                 onOpslaan={(v) => { if (bezig) bewerk(bezig.id, v); else voegToe(kolom.id, v); sluitFormulier(); }}
                 onAnnuleer={sluitFormulier}
               />

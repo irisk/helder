@@ -24,7 +24,7 @@ function Cel({ regels, schaduw, label, onKlik, onHover, onWeg }: {
   );
 }
 
-export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam, naamVast, naVerwijderen, voegToe, bewerk, verwijder }: {
+export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam, naVerwijderen, voegToe, bewerk, verwijder }: {
   alles: Activiteit[];
   laatstBijgewerkt: (kolom: string) => string | null;
   nagelopen: Record<string, Nagelopen>; // per kolom (VO: per vak)
@@ -33,7 +33,6 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
   // Tijdelijk: het raster met verwisselbare assen zet groepen straks in de kolommen.
   nagelopenJaar?: Record<number, Nagelopen>;
   naam: string;
-  naamVast?: boolean;
   naVerwijderen?: string;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
@@ -225,7 +224,7 @@ export function Kaart({ alles, laatstBijgewerkt, nagelopen, nagelopenJaar, naam,
       )}
 
       {openKolom && (
-        <VakPaneel kolom={kolomVan(openKolom)} regels={alles.filter((a) => a.kolom === openKolom)} laatst={laatstBijgewerkt(openKolom)} bevestigd={bevestiging(openKolom)} viaCode={viaCode} naam={naam} naamVast={naamVast} naVerwijderen={naVerwijderen}
+        <VakPaneel kolom={kolomVan(openKolom)} regels={alles.filter((a) => a.kolom === openKolom)} laatst={laatstBijgewerkt(openKolom)} bevestigd={bevestiging(openKolom)} viaCode={viaCode} naam={naam} naVerwijderen={naVerwijderen}
                    onSluit={() => { setOpenKolom(null); setViaCode(null); }} setViaCode={setViaCode}
                    voegToe={voegToe} bewerk={bewerk} verwijder={verwijder} />
       )}

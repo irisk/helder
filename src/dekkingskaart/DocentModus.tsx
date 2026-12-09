@@ -4,15 +4,14 @@ import { ActiviteitFormulier } from "./ActiviteitFormulier";
 import { useSchool } from "./SchoolContext";
 import { watGeleden } from "./tijd";
 import type { Activiteit, ActiviteitVelden, Kolom, MethodeAntwoord, Nagelopen } from "./types";
-import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel, Veld } from "./ui";
+import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel } from "./ui";
 
 /* Nalopen wat er al staat. Opluchting eerst: het scherm opent met wat al waar is, niet met
    een lijst van wat ontbreekt. "Klaar" markeert de kolom als bevestigd; daar leest de kaart
    zijn schaduw uit. */
 
-export function DocentModus({ kolom, methode, regels, naam, naamVast = false, alsWie, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
+export function DocentModus({ kolom, methode, regels, naam, alsWie, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
   kolom: Kolom; methode?: string; regels: Activiteit[]; naam: string; nagelopen?: Nagelopen;
-  naamVast?: boolean; // ingelogd: de naam komt uit de login, niemand hoeft hem in te typen
   alsWie?: string; // demo: wie je bent, alsof je bent ingelogd (Iris, 9 dec)
   setKolom: (k: string) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
@@ -25,8 +24,6 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, al
   const [formulier, setFormulier] = useState(false);
   const [bezig, setBezig] = useState<Activiteit | null>(null);
   const [gaten, setGaten] = useState(false);
-  const [ik, setIk] = useState(naam);
-  const [naamNodig, setNaamNodig] = useState(false);
 
   const eigen = regels.filter((a) => a.bron === "docent");
   const uitMethode = regels.filter((a) => a.bron === "methode");
@@ -35,11 +32,8 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, al
   const geraakt = new Set(regels.filter((a) => a.antwoord?.waarde !== "nee").flatMap((a) => a.codes));
   const ontbreekt = onderdelen.filter((o) => !geraakt.has(o.code));
   const details = (a: Activiteit) => `${a.codes.map(titelVan).join(", ")}, ${a.jaar === null ? `${school.jaarLabel} niet bekend` : jaarTekst(a.jaar)}. ${herkomst(a)}`;
-  const metNaam = (doe: (door: string) => void) => () => {
-    if (naamVast) { doe(naam); return; }
-    if (!ik.trim()) { setNaamNodig(true); return; }
-    setNaamNodig(false); doe(ik.trim());
-  };
+  // Je naam staat altijd vast: uit de login, of in de demo de voorbeelddocent (Iris, 9 dec: nooit intypen).
+  const metNaam = (doe: (door: string) => void) => () => doe(naam);
 
   return (
     <main className="mx-auto max-w-smal px-6 py-6">
@@ -91,8 +85,8 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, al
                 key={bezig?.id ?? "nieuw"}
                 kop={bezig ? "Les bewerken" : "Les toevoegen"}
                 begin={bezig ?? undefined} bewerken={!!bezig}
-                naam={naamVast ? naam : ik} naamVast={naamVast} kolomId={kolom.id} toonCodes={false}
-                onOpslaan={(v) => { setIk(v.door); if (bezig) { bewerk(bezig.id, v); setBezig(null); } else voegToe(kolom.id, v); setFormulier(false); }}
+                naam={naam} kolomId={kolom.id} toonCodes={false}
+                onOpslaan={(v) => { if (bezig) { bewerk(bezig.id, v); setBezig(null); } else voegToe(kolom.id, v); setFormulier(false); }}
                 onAnnuleer={() => { setBezig(null); setFormulier(false); }}
               />
             ) : (
@@ -102,11 +96,6 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, al
         </div>
       </section>
 
-      {naamNodig && (
-        <div className="mt-5 max-w-[280px]">
-          <Veld label="Vul eerst je naam in" value={ik} onChange={setIk} placeholder="Je naam" />
-        </div>
-      )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Knop onClick={metNaam(klaar)}>Klaar, dit klopt</Knop>
         <Knop soort="stil" onClick={() => setGaten(!gaten)}>{gaten ? "Verberg wat er nog niet staat" : `Wat staat er nog niet bij ${kolom.naam}?`}</Knop>

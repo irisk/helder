@@ -34,10 +34,10 @@ export function Overzicht({ schoolId, mijnNaam, scherm, perGroep }: {
         <Kaart alles={alles} laatstBijgewerkt={laatstBijgewerkt}
           nagelopen={perGroep ? {} : data.nagelopenPer[leergebied.id] ?? {}}
           nagelopenJaar={perGroep ? data.nagelopenJaarPer[leergebied.id] ?? {} : undefined}
-          naam={mijnNaam} naamVast naVerwijderen="Per ongeluk weggehaald? Laat het Iris weten, dan zet ze hem terug."
+          naam={mijnNaam} naVerwijderen="Per ongeluk weggehaald? Laat het Iris weten, dan zet ze hem terug."
           voegToe={data.voegToe} bewerk={data.bewerk} verwijder={data.verwijder} />
       ) : (
-        <Leerlijn alles={alles} naam={mijnNaam} naamVast voegToe={data.voegToe} bewerk={data.bewerk} />
+        <Leerlijn alles={alles} naam={mijnNaam} voegToe={data.voegToe} bewerk={data.bewerk} />
       )}
     </>
   );

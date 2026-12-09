@@ -11,9 +11,8 @@ import { Code, Keuzelijst, Knop, LesKaart } from "./ui";
 
 type Open = { jaar: number | null; code?: string; bezig?: Activiteit };
 
-export function Leerlijn({ alles, naam, naamVast = false, voegToe, bewerk }: {
+export function Leerlijn({ alles, naam, voegToe, bewerk }: {
   alles: Activiteit[]; naam: string;
-  naamVast?: boolean; // ingelogd: de naam komt uit de login
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
 }) {
@@ -77,7 +76,7 @@ export function Leerlijn({ alles, naam, naamVast = false, voegToe, bewerk }: {
               )}
               begin={open.bezig ?? { jaar: open.jaar, codes: open.code ? [open.code] : [], inLeerlijn: true, status: "gepland" }}
               bewerken={!!open.bezig}
-              naam={naam} naamVast={naamVast} kolomId={kolom} toonCodes
+              naam={naam} kolomId={kolom} toonCodes
               onOpslaan={(v) => { if (open.bezig) bewerk(open.bezig.id, v); else voegToe(kolom, v); setOpen(null); }}
               onAnnuleer={() => setOpen(null)}
             />

@@ -61,12 +61,14 @@ function App({ school }: { school: SchoolConfig }) {
   const po = school.jaarLabel === "groep";
   const [nagelopenJaarPer, setNagelopenJaarPer] = useState<Record<string, Record<number, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopenJaar ?? {} });
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
-  const [naam, setNaam] = useState(""); // wie er nu aan het invoeren is
+  // In de demo ben je altijd iemand, alsof je bent ingelogd: nooit je naam intypen (Iris, 9 dec).
+  // Op Kaart en Leerlijn de voorbeeldleerkracht (PO) of de eerste docent van het eerste vak (VO).
+  const ik = school.voorbeeldLeerkracht?.naam ?? school.docenten.find((d) => d.kolom === school.kolommen[0].id)?.naam ?? school.docenten[0]?.naam ?? "Voorbeelddocent";
   const [docentKolom, setDocentKolom] = useState(school.kolommen[0].id);
   // In de demo ben je in "Mijn vak" een docent van dat vak, alsof je bent ingelogd: de eerste
-  // docent, of wie je bij Collega's opende. Zonder docent bij een vak vraagt het scherm je naam.
+  // docent, of wie je bij Collega's opende. Een vak zonder docent: dan ben je de voorbeelddocent.
   const [geopend, setGeopend] = useState<Record<string, string>>({});
-  const docentNaam = geopend[docentKolom] ?? school.docenten.find((d) => d.kolom === docentKolom)?.naam;
+  const docentNaam = geopend[docentKolom] ?? school.docenten.find((d) => d.kolom === docentKolom)?.naam ?? ik;
 
   // methode-dekking als virtuele activiteiten: alles is één soort record
   const alles: Activiteit[] = useMemo(() => {
@@ -83,23 +85,19 @@ function App({ school }: { school: SchoolConfig }) {
   };
 
   const beantwoord = (id: string, waarde: MethodeAntwoord["waarde"], door: string) => {
-    setNaam(door);
     setAntwoorden((l) => ({ ...l, [id]: { waarde, door, op: vandaagISO() } }));
   };
   const klaar = (door: string) => {
-    setNaam(door);
     setNagelopenPer((p) => ({ ...p, [leergebied.id]: { ...(p[leergebied.id] ?? {}), [docentKolom]: { door, op: vandaagISO() } } }));
     setScherm("kaart");
   };
 
   const voegToe = (kolom: string, v: ActiviteitVelden) => {
     const op = vandaagISO();
-    setNaam(v.door);
     setActiviteiten((l) => [...l, { ...v, id: crypto.randomUUID(), kolom, bron: "docent", op, docent: v.door, schooljaar: schooljaarVan(op) }]);
   };
   // Een wijziging telt als bijwerken: naam en datum gaan mee, wie het geeft blijft staan.
   const bewerk = (id: string, v: ActiviteitVelden) => {
-    setNaam(v.door);
     setActiviteiten((l) => l.map((a) => (a.id === id ? { ...a, ...v, op: vandaagISO() } : a)));
   };
   const verwijder = (id: string) => setActiviteiten((l) => l.filter((a) => a.id !== id));
@@ -109,7 +107,6 @@ function App({ school }: { school: SchoolConfig }) {
     laden: false, fout: null, activiteiten, antwoorden, nagelopenJaarPer, voegToe, bewerk,
     beantwoord: (sleutel: string, waarde: MethodeAntwoord["waarde"], door: string) => beantwoord(sleutel, waarde, door),
     bevestigGroep: (lg: string, jaar: number, door: string) => {
-      setNaam(door);
       setNagelopenJaarPer((p) => ({ ...p, [lg]: { ...(p[lg] ?? {}), [jaar]: { door, op: vandaagISO() } } }));
     },
   };
@@ -119,22 +116,22 @@ function App({ school }: { school: SchoolConfig }) {
       <TopBar scherm={scherm} setScherm={setScherm} />
       {scherm === "opzet" && <Opzet methode={methode} setMethode={setMethode} onKlaar={() => setScherm("kaart")} />}
       {scherm === "kaart" && (
-        <Kaart alles={alles} laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen} naam={naam}
+        <Kaart alles={alles} laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen} naam={ik}
           nagelopenJaar={po ? nagelopenJaarPer[leergebied.id] ?? {} : undefined}
           voegToe={voegToe} bewerk={bewerk} verwijder={verwijder} />
       )}
-      {scherm === "leerlijn" && <Leerlijn alles={alles} naam={naam} voegToe={voegToe} bewerk={bewerk} />}
+      {scherm === "leerlijn" && <Leerlijn alles={alles} naam={ik} voegToe={voegToe} bewerk={bewerk} />}
       {scherm === "uitnodigen" && (
         <Collegas laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen}
           onOpen={(k, n) => { setDocentKolom(k); setGeopend((g) => ({ ...g, [k]: n })); setScherm("docent"); }}
           onTerug={() => setScherm("kaart")} />
       )}
-      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={school.voorbeeldLeerkracht?.naam ?? naam} naamVast={!!school.voorbeeldLeerkracht}
+      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={ik}
         alsWie={school.voorbeeldLeerkracht && `${school.voorbeeldLeerkracht.naam}, leerkracht van groep ${school.voorbeeldLeerkracht.jaar}`}
         mijnJaren={school.voorbeeldLeerkracht ? [school.voorbeeldLeerkracht.jaar] : []} />}
       {scherm === "docent" && !po && (
-        <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={docentNaam ?? naam} naamVast={!!docentNaam}
-          alsWie={docentNaam && `${docentNaam}, docent ${kolomVan(docentKolom).naam}`}
+        <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={docentNaam}
+          alsWie={`${docentNaam}, docent ${kolomVan(docentKolom).naam}`}
           nagelopen={nagelopen[docentKolom]} setKolom={setDocentKolom}
           voegToe={voegToe} bewerk={bewerk} beantwoord={beantwoord} klaar={klaar} />
       )}
