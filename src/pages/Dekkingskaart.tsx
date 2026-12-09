@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Collegas } from "../dekkingskaart/Collegas";
 import { DocentModus } from "../dekkingskaart/DocentModus";
@@ -7,7 +7,7 @@ import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { Opzet } from "../dekkingskaart/Opzet";
 import { GroepScherm } from "../school/MijnGroep";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
-import { methodeRecords } from "../dekkingskaart/methode";
+import { useRecords } from "../dekkingskaart/records";
 import { schoolMetId } from "../dekkingskaart/scholen";
 import { TabKnop } from "../dekkingskaart/ui";
 import { schooljaarVan, vandaagISO } from "../dekkingskaart/tijd";
@@ -47,7 +47,7 @@ export function Dekkingskaart() {
 }
 
 function App({ school }: { school: SchoolConfig }) {
-  const { titelVan, kolomVan, leergebied, onderdelen } = useSchool();
+  const { kolomVan, leergebied } = useSchool();
   const [scherm, setScherm] = useState<Scherm>("opzet");
   const [methode, setMethode] = useState<Record<string, string>>(
     () => Object.fromEntries(school.kolommen.filter((k) => k.methodes.length).map((k) => [k.id, k.methodes[0]]))
@@ -70,19 +70,9 @@ function App({ school }: { school: SchoolConfig }) {
   const [geopend, setGeopend] = useState<Record<string, string>>({});
   const docentNaam = geopend[docentKolom] ?? school.docenten.find((d) => d.kolom === docentKolom)?.naam ?? ik;
 
-  // methode-dekking als virtuele activiteiten: alles is één soort record
-  const alles: Activiteit[] = useMemo(() => {
-    const uitMethode = methodeRecords(school, methode, antwoorden, titelVan);
-    // Alleen wat het gekozen leergebied raakt; een les die twee leergebieden raakt staat op beide kaarten.
-    const hier = new Set(onderdelen.map((o) => o.code));
-    return [...uitMethode, ...activiteiten].filter((a) => a.codes.some((c) => hier.has(c)));
-  }, [school, methode, activiteiten, antwoorden, titelVan, onderdelen]);
+  const { alles, laatstBijgewerkt } = useRecords(activiteiten, antwoorden, methode);
 
   const perKolom = (k: string) => alles.filter((a) => a.kolom === k);
-  const laatstBijgewerkt = (k: string): string | null => {
-    const eigen = alles.filter((a) => a.kolom === k && a.bron === "docent").map((a) => a.op).sort();
-    return eigen.length ? eigen[eigen.length - 1] : null;
-  };
 
   const beantwoord = (id: string, waarde: MethodeAntwoord["waarde"], door: string) => {
     setAntwoorden((l) => ({ ...l, [id]: { waarde, door, op: vandaagISO() } }));

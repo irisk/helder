@@ -1,19 +1,17 @@
 import { useMemo, useState } from "react";
 import { ActiviteitFormulier } from "../dekkingskaart/ActiviteitFormulier";
-import { eersteMethodes, methodeRecords } from "../dekkingskaart/methode";
+import { hoofdletter, KlaarRij, MethodeAntwoordKeuze, NalopenKop, Ontbreekt } from "../dekkingskaart/Nalopen";
+import { useRecords } from "../dekkingskaart/records";
 import { useSchool } from "../dekkingskaart/SchoolContext";
-import { watGeleden } from "../dekkingskaart/tijd";
 import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen } from "../dekkingskaart/types";
-import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel } from "../dekkingskaart/ui";
+import { herkomst, Keuzelijst, Knop, LijstRegel } from "../dekkingskaart/ui";
 import { useLessen } from "./lessen";
-import { LeergebiedKeuze } from "../dekkingskaart/LeergebiedKeuze";
 
 /* "Mijn groep" voor het PO: dezelfde gedachte als "Mijn vak", maar gedraaid. Een leerkracht
    staat bij een groep en geeft alle vakgebieden, dus de lijst is één groep, met per vakgebied
    wat er al staat. Opluchting eerst: het scherm opent met wat al waar is. "Klaar" bevestigt de
    groep (een bevestiging per jaar, niet per kolom). Het raster met assen volgt later. */
 
-const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* Wat het scherm nodig heeft. In de pilot komt het uit Supabase (useLessen), in de demo uit het
    geheugen van de browser. Zo is er één PO-scherm, geen tweede versie voor de demo. `door` is wie
@@ -39,9 +37,8 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
   data: GroepData; naam: string; mijnJaren?: number[];
   alsWie?: string; // demo: wie je bent, alsof je bent ingelogd (Iris, 9 dec)
 }) {
-  const { school, leergebied, onderdelen, titelVan } = useSchool();
-  // Je naam staat altijd vast: uit de login, of in de demo de voorbeelddocent (Iris, 9 dec: nooit intypen).
-  const metNaam = (doe: (door: string) => void) => () => doe(naam);
+  const { school, leergebied, titelVan } = useSchool();
+  // `naam` staat altijd vast: uit de login, of in de demo de voorbeelddocent (Iris, 9 dec: nooit intypen).
   const [groep, setGroep] = useState(mijnJaren.find((j) => school.jaren.includes(j)) ?? school.jaren[0]);
   const [formulier, setFormulier] = useState(false);
   const [bezig, setBezig] = useState<Activiteit | null>(null);
@@ -49,21 +46,15 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
   const [gaten, setGaten] = useState(false);
   const [bevestigd, setBevestigd] = useState(false);
 
-  const methode = useMemo(() => eersteMethodes(school), [school]);
-  const regels = useMemo(() => {
-    const hier = new Set(onderdelen.map((o) => o.code));
-    const alles = [...methodeRecords(school, methode, data.antwoorden, titelVan), ...data.activiteiten];
-    // Een record zonder groep tonen we ook: anders valt het stil weg. De details zeggen dat de groep niet bekend is.
-    return alles.filter((a) => (a.jaar === groep || a.jaar === null) && a.codes.some((c) => hier.has(c)));
-  }, [school, methode, data.antwoorden, data.activiteiten, onderdelen, titelVan, groep]);
+  const { alles } = useRecords(data.activiteiten, data.antwoorden);
+  // Een record zonder groep tonen we ook: anders valt het stil weg. De details zeggen dat de groep niet bekend is.
+  const regels = useMemo(() => alles.filter((a) => a.jaar === groep || a.jaar === null), [alles, groep]);
 
   if (data.laden) return <main className="mx-auto max-w-smal px-6 py-8 text-ink-soft">Even laden…</main>;
 
   const nagelopen = data.nagelopenJaarPer[leergebied.id]?.[groep];
   const perVak = school.kolommen.map((k) => ({ k, rij: regels.filter((a) => a.kolom === k.id) }));
   const leeg = perVak.filter((v) => v.rij.length === 0).map((v) => v.k.naam);
-  const geraakt = new Set(regels.filter((a) => a.antwoord?.waarde !== "nee").flatMap((a) => a.codes));
-  const ontbreekt = onderdelen.filter((o) => !geraakt.has(o.code));
   const details = (a: Activiteit) => `${a.codes.map(titelVan).join(", ")}${a.jaar === null ? `, ${school.jaarLabel} niet bekend` : ""}. ${herkomst(a)}`;
   const wijzig = () => setBevestigd(false);
   const kiesGroep = (j: number) => { setGroep(j); setFormulier(false); setBezig(null); setGaten(false); setBevestigd(false); };
@@ -72,21 +63,8 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
     <main className="mx-auto max-w-smal px-6 py-6">
       {data.fout && <p role="alert" className="mb-4">{data.fout}</p>}
       {bevestigd && <p role="status" className="mb-4">Dank je. {hoofdletter(school.jaarLabel)} {groep} staat als bevestigd, met jouw naam en de datum van vandaag.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-titel capitalize">{school.jaarLabel} {groep}</h1>
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          <LeergebiedKeuze />
-          <div className="w-56">
-            <Keuzelijst label={`Kies een ${school.jaarLabel}`} verborgenLabel value={String(groep)} onChange={(v) => kiesGroep(Number(v))}
-              opties={school.jaren.map((j) => ({ waarde: String(j), tekst: `${school.jaarLabel} ${j}` }))} />
-          </div>
-        </div>
-      </div>
-      {alsWie && <p className="mt-1 text-ink-soft">In dit voorbeeld ben je {alsWie}.</p>}
-      <p className="mt-1.5">
-        {regels.length ? "Dit staat er al. Klopt het zo?" : "Hier staat nog niets. Vul in wat je doet, of zeg dat het klaar is als hier niets gebeurt."}
-        {nagelopen && <span className="text-ink-soft"> Bevestigd door {nagelopen.door}, {watGeleden(nagelopen.op)}.</span>}
-      </p>
+      <NalopenKop titel={hoofdletter(`${school.jaarLabel} ${groep}`)} alsWie={alsWie} leeg={!regels.length} nagelopen={nagelopen}
+        kiezer={{ label: `Kies een ${school.jaarLabel}`, value: String(groep), onChange: (v) => kiesGroep(Number(v)), opties: school.jaren.map((j) => ({ waarde: String(j), tekst: `${school.jaarLabel} ${j}` })) }} />
 
       {perVak.filter((v) => v.rij.length > 0).map(({ k, rij }) => (
         <section key={k.id} className="mt-6">
@@ -94,9 +72,7 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
           <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
             {rij.map((a) => (
               <LijstRegel key={a.id} a={a} details={details(a)} acties={a.bron === "methode"
-                ? (["ja", "nee"] as const).map((w) => (
-                  <Keuze key={w} aan={a.antwoord?.waarde === w} onClick={metNaam((door) => { wijzig(); data.beantwoord(a.id, w, door); })}>{w === "ja" ? "We doen dit" : "Doen we niet"}</Keuze>
-                ))
+                ? <MethodeAntwoordKeuze a={a} onKies={(w) => { wijzig(); data.beantwoord(a.id, w, naam); }} />
                 : <Knop soort="stil" onClick={() => { setBezig(a); setKolomId(a.kolom); setFormulier(true); }}>Bewerken</Knop>} />
             ))}
           </div>
@@ -123,25 +99,8 @@ export function GroepScherm({ data, naam, alsWie, mijnJaren = [] }: {
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Knop onClick={metNaam((door) => { data.bevestigGroep(leergebied.id, groep, door); setBevestigd(true); })}>Klaar, dit klopt</Knop>
-        <Knop soort="stil" onClick={() => setGaten(!gaten)}>{gaten ? "Verberg wat er nog niet staat" : `Wat staat er nog niet bij ${school.jaarLabel} ${groep}?`}</Knop>
-      </div>
-
-      {gaten && (
-        <section className="mt-4">
-          <p className="text-ink-soft">Niet per se een probleem. Een andere {school.jaarLabel} pakt dit misschien al op.</p>
-          <div className="mt-2 divide-y divide-line-soft rounded-kaart border border-line bg-surface">
-            {ontbreekt.map((o) => (
-              <div key={o.code} className="px-4 py-3">
-                <div className="flex items-baseline gap-2.5"><Code code={o.code} /><span>{o.titel}</span></div>
-                {school.suggesties?.[o.code] && <p className="mt-0.5 text-klein text-ink-soft">Idee: {school.suggesties[o.code]}</p>}
-              </div>
-            ))}
-            {ontbreekt.length === 0 && <p className="px-4 py-3 text-ink-soft">Alle onderdelen staan hier al.</p>}
-          </div>
-        </section>
-      )}
+      <KlaarRij wat={`${school.jaarLabel} ${groep}`} onKlaar={() => { data.bevestigGroep(leergebied.id, groep, naam); setBevestigd(true); }} gaten={gaten} setGaten={setGaten} />
+      {gaten && <Ontbreekt regels={regels} anders={`Een andere ${school.jaarLabel}`} />}
     </main>
   );
 }
