@@ -36,6 +36,7 @@ export const voorbeeldbasisschool: SchoolConfig = {
     { id: "b4", titel: "Mediaweek: wat doet een scherm met jou?", kolom: "proj", jaar: 6, codes: ["24B"], bron: "docent", door: "Fatima", docent: "Fatima", op: dagenTerug(160), duur: "1 week" },
   ],
   // PO bevestigt per groep (zoals in de pilot). Groep 6 is oud, zodat de gele stip te zien is.
+  voorbeeldLeerkracht: { naam: "Daan", jaar: 4 }, // groep 4 heeft een les en een bevestiging
   nagelopenJaar: { 4: { door: "Daan", op: dagenTerug(5) }, 6: { door: "Fatima", op: dagenTerug(160) } },
   opzetNotitie: "Deze school, de methodes en wat ze dekken zijn verzonnen.",
 };

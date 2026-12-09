@@ -35,8 +35,9 @@ export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string;
   return <GroepScherm data={data} naam={mijnNaam} naamVast mijnJaren={mijnJaren} />;
 }
 
-export function GroepScherm({ data, naam, naamVast = false, mijnJaren = [] }: {
+export function GroepScherm({ data, naam, naamVast = false, alsWie, mijnJaren = [] }: {
   data: GroepData; naam: string; mijnJaren?: number[];
+  alsWie?: string; // demo: wie je bent, alsof je bent ingelogd (Iris, 9 dec)
   naamVast?: boolean; // ingelogd: de naam komt uit de login. In de demo vraagt het scherm erom
 }) {
   const { school, leergebied, onderdelen, titelVan } = useSchool();
@@ -87,6 +88,7 @@ export function GroepScherm({ data, naam, naamVast = false, mijnJaren = [] }: {
           </div>
         </div>
       </div>
+      {alsWie && <p className="mt-1 text-ink-soft">In dit voorbeeld ben je {alsWie}.</p>}
       <p className="mt-1.5">
         {regels.length ? "Dit staat er al. Klopt het zo?" : "Hier staat nog niets. Vul in wat je doet, of zeg dat het klaar is als hier niets gebeurt."}
         {nagelopen && <span className="text-ink-soft"> Bevestigd door {nagelopen.door}, {watGeleden(nagelopen.op)}.</span>}

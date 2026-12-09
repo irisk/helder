@@ -63,6 +63,10 @@ function App({ school }: { school: SchoolConfig }) {
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
   const [naam, setNaam] = useState(""); // wie er nu aan het invoeren is
   const [docentKolom, setDocentKolom] = useState(school.kolommen[0].id);
+  // In de demo ben je in "Mijn vak" een docent van dat vak, alsof je bent ingelogd: de eerste
+  // docent, of wie je bij Collega's opende. Zonder docent bij een vak vraagt het scherm je naam.
+  const [geopend, setGeopend] = useState<Record<string, string>>({});
+  const docentNaam = geopend[docentKolom] ?? school.docenten.find((d) => d.kolom === docentKolom)?.naam;
 
   // methode-dekking als virtuele activiteiten: alles is één soort record
   const alles: Activiteit[] = useMemo(() => {
@@ -122,12 +126,15 @@ function App({ school }: { school: SchoolConfig }) {
       {scherm === "leerlijn" && <Leerlijn alles={alles} naam={naam} voegToe={voegToe} bewerk={bewerk} />}
       {scherm === "uitnodigen" && (
         <Collegas laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen}
-          onOpen={(k, n) => { setDocentKolom(k); setNaam(n); setScherm("docent"); }}
+          onOpen={(k, n) => { setDocentKolom(k); setGeopend((g) => ({ ...g, [k]: n })); setScherm("docent"); }}
           onTerug={() => setScherm("kaart")} />
       )}
-      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={naam} mijnJaren={[4]} />}
+      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={school.voorbeeldLeerkracht?.naam ?? naam} naamVast={!!school.voorbeeldLeerkracht}
+        alsWie={school.voorbeeldLeerkracht && `${school.voorbeeldLeerkracht.naam}, leerkracht van groep ${school.voorbeeldLeerkracht.jaar}`}
+        mijnJaren={school.voorbeeldLeerkracht ? [school.voorbeeldLeerkracht.jaar] : []} />}
       {scherm === "docent" && !po && (
-        <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={naam}
+        <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={docentNaam ?? naam} naamVast={!!docentNaam}
+          alsWie={docentNaam && `${docentNaam}, docent ${kolomVan(docentKolom).naam}`}
           nagelopen={nagelopen[docentKolom]} setKolom={setDocentKolom}
           voegToe={voegToe} bewerk={bewerk} beantwoord={beantwoord} klaar={klaar} />
       )}

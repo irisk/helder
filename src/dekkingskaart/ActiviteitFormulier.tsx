@@ -33,7 +33,7 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
   const [status, setStatus] = useState<Status>(begin?.status ?? "gepland");
   const [door, setDoor] = useState(naam);
   const [geprobeerd, setGeprobeerd] = useState(false);
-  const [meer, setMeer] = useState(!!(begin?.subdoelen?.length || begin?.toelichting || begin?.inLeerlijn));
+  const [meer, setMeer] = useState(!!(begin?.toelichting || begin?.inLeerlijn));
 
   const mist = [
     !titel.trim() && "een titel",
@@ -81,6 +81,16 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
           ))}
         </div>
       </div>
+      {/* Subdoelen direct onder "Gaat over", zodra je een onderdeel kiest (Iris, 9 dec: ze zaten
+          verstopt onder "Meer invullen" en kwamen dan onder je naam terecht). Nog steeds optioneel. */}
+      {gekozenMetSubdoelen.map((o) => (
+        <div key={o.code}>
+          <div className="mb-1.5 font-semibold">Welk subdoel van {o.titel.toLowerCase()}? (optioneel)</div>
+          <div className="flex flex-wrap gap-2">
+            {o.subdoelen!.map((s) => <Keuze key={s.code} aan={subdoelen.includes(s.code)} onClick={() => setSubdoelen((l) => wissel(l, s.code))} titel={s.volledig}>{s.titel}</Keuze>)}
+          </div>
+        </div>
+      ))}
       {!naamVast && (
         <>
           <Veld label="Ingevuld door" value={door} onChange={setDoor} list={`namen-${kolomId}`} placeholder="Je naam" />
@@ -90,14 +100,6 @@ export function ActiviteitFormulier({ kop, boven, begin, bewerken, naam, naamVas
 
       {meer ? (
         <div className="space-y-3.5">
-          {gekozenMetSubdoelen.map((o) => (
-            <div key={o.code}>
-              <div className="mb-1.5 font-semibold">Welk subdoel van {o.titel.toLowerCase()}? (optioneel)</div>
-              <div className="flex flex-wrap gap-2">
-                {o.subdoelen!.map((s) => <Keuze key={s.code} aan={subdoelen.includes(s.code)} onClick={() => setSubdoelen((l) => wissel(l, s.code))} titel={s.volledig}>{s.titel}</Keuze>)}
-              </div>
-            </div>
-          ))}
           <Veld label="Toelichting" value={uitleg} onChange={setUitleg} placeholder="Wat doen leerlingen precies?" />
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <label className="inline-flex items-center gap-2">

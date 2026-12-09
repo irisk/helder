@@ -10,9 +10,10 @@ import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel, Veld } from "./ui"
    een lijst van wat ontbreekt. "Klaar" markeert de kolom als bevestigd; daar leest de kaart
    zijn schaduw uit. */
 
-export function DocentModus({ kolom, methode, regels, naam, naamVast = false, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
+export function DocentModus({ kolom, methode, regels, naam, naamVast = false, alsWie, nagelopen, setKolom, voegToe, bewerk, beantwoord, klaar }: {
   kolom: Kolom; methode?: string; regels: Activiteit[]; naam: string; nagelopen?: Nagelopen;
   naamVast?: boolean; // ingelogd: de naam komt uit de login, niemand hoeft hem in te typen
+  alsWie?: string; // demo: wie je bent, alsof je bent ingelogd (Iris, 9 dec)
   setKolom: (k: string) => void;
   voegToe: (kolom: string, v: ActiviteitVelden) => void;
   bewerk: (id: string, v: ActiviteitVelden) => void;
@@ -52,6 +53,7 @@ export function DocentModus({ kolom, methode, regels, naam, naamVast = false, na
           </div>
         </div>
       </div>
+      {alsWie && <p className="mt-1 text-ink-soft">In dit voorbeeld ben je {alsWie}.</p>}
       <p className="mt-1.5">
         {regels.length ? "Dit staat er al. Klopt het zo?" : "Hier staat nog niets. Vul in wat je doet, of zeg dat het klaar is als hier niets gebeurt."}
         {nagelopen && <span className="text-ink-soft"> Bevestigd door {nagelopen.door}, {watGeleden(nagelopen.op)}.</span>}

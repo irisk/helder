@@ -42,6 +42,7 @@ export type SchoolConfig = {
   activiteiten: Activiteit[];
   nagelopen?: Record<string, Nagelopen>; // VO: per kolom wie dit nagekeken heeft en wanneer
   nagelopenJaar?: Record<number, Nagelopen>; // PO: per groep, want daar bevestigt een leerkracht
+  voorbeeldLeerkracht?: { naam: string; jaar: number }; // demo PO: wie je bent in "Mijn groep"
   suggesties?: Record<string, string>;
   opzetNotitie?: string;
 };
