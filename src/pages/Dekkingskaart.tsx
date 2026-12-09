@@ -5,6 +5,7 @@ import { DocentModus } from "../dekkingskaart/DocentModus";
 import { Kaart } from "../dekkingskaart/Kaart";
 import { Leerlijn } from "../dekkingskaart/Leerlijn";
 import { Opzet } from "../dekkingskaart/Opzet";
+import { GroepScherm } from "../school/MijnGroep";
 import { SchoolProvider, useSchool } from "../dekkingskaart/SchoolContext";
 import { methodeRecords } from "../dekkingskaart/methode";
 import { schoolMetId } from "../dekkingskaart/scholen";
@@ -56,6 +57,9 @@ function App({ school }: { school: SchoolConfig }) {
   // De seed in de config hoort bij het eerste leergebied.
   const [nagelopenPer, setNagelopenPer] = useState<Record<string, Record<string, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopen ?? {} });
   const nagelopen = nagelopenPer[leergebied.id] ?? {};
+  // PO bevestigt per groep, net als in de pilot (decisions.md, 7 dec: optie A).
+  const po = school.jaarLabel === "groep";
+  const [nagelopenJaarPer, setNagelopenJaarPer] = useState<Record<string, Record<number, Nagelopen>>>({ [school.leergebieden[0].id]: school.nagelopenJaar ?? {} });
   const [antwoorden, setAntwoorden] = useState<Record<string, MethodeAntwoord>>({});
   const [naam, setNaam] = useState(""); // wie er nu aan het invoeren is
   const [docentKolom, setDocentKolom] = useState(school.kolommen[0].id);
@@ -96,21 +100,33 @@ function App({ school }: { school: SchoolConfig }) {
   };
   const verwijder = (id: string) => setActiviteiten((l) => l.filter((a) => a.id !== id));
 
+  // "Mijn groep" is hetzelfde scherm als in de pilot; hier gevoed uit het geheugen van de browser.
+  const groepData = {
+    laden: false, fout: null, activiteiten, antwoorden, nagelopenJaarPer, voegToe, bewerk,
+    beantwoord: (sleutel: string, waarde: MethodeAntwoord["waarde"], door: string) => beantwoord(sleutel, waarde, door),
+    bevestigGroep: (lg: string, jaar: number, door: string) => {
+      setNaam(door);
+      setNagelopenJaarPer((p) => ({ ...p, [lg]: { ...(p[lg] ?? {}), [jaar]: { door, op: vandaagISO() } } }));
+    },
+  };
+
   return (
     <div className="min-h-screen">
       <TopBar scherm={scherm} setScherm={setScherm} />
       {scherm === "opzet" && <Opzet methode={methode} setMethode={setMethode} onKlaar={() => setScherm("kaart")} />}
       {scherm === "kaart" && (
-        <Kaart alles={alles} laatstBijgewerkt={laatstBijgewerkt} nagelopen={nagelopen} naam={naam}
+        <Kaart alles={alles} laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen} naam={naam}
+          nagelopenJaar={po ? nagelopenJaarPer[leergebied.id] ?? {} : undefined}
           voegToe={voegToe} bewerk={bewerk} verwijder={verwijder} />
       )}
       {scherm === "leerlijn" && <Leerlijn alles={alles} naam={naam} voegToe={voegToe} bewerk={bewerk} />}
       {scherm === "uitnodigen" && (
-        <Collegas laatstBijgewerkt={laatstBijgewerkt} nagelopen={nagelopen}
+        <Collegas laatstBijgewerkt={laatstBijgewerkt} nagelopen={po ? {} : nagelopen}
           onOpen={(k, n) => { setDocentKolom(k); setNaam(n); setScherm("docent"); }}
           onTerug={() => setScherm("kaart")} />
       )}
-      {scherm === "docent" && (
+      {scherm === "docent" && po && <GroepScherm key={leergebied.id} data={groepData} naam={naam} mijnJaren={[4]} />}
+      {scherm === "docent" && !po && (
         <DocentModus key={docentKolom} kolom={kolomVan(docentKolom)} methode={methode[docentKolom]} regels={perKolom(docentKolom)} naam={naam}
           nagelopen={nagelopen[docentKolom]} setKolom={setDocentKolom}
           voegToe={voegToe} bewerk={bewerk} beantwoord={beantwoord} klaar={klaar} />
@@ -121,7 +137,7 @@ function App({ school }: { school: SchoolConfig }) {
 
 function TopBar({ scherm, setScherm }: { scherm: Scherm; setScherm: (s: Scherm) => void }) {
   const { school, leergebied, setLeergebied } = useSchool();
-  const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", "Mijn vak"]] as const;
+  const tabs = [["kaart", "Kaart"], ["leerlijn", "Leerlijn"], ["uitnodigen", "Collega's"], ["docent", school.jaarLabel === "groep" ? "Mijn groep" : "Mijn vak"]] as const;
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-breed flex-wrap items-center gap-x-8 gap-y-2 px-6 py-2.5">

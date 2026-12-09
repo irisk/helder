@@ -3,8 +3,8 @@ import { ActiviteitFormulier } from "../dekkingskaart/ActiviteitFormulier";
 import { eersteMethodes, methodeRecords } from "../dekkingskaart/methode";
 import { useSchool } from "../dekkingskaart/SchoolContext";
 import { watGeleden } from "../dekkingskaart/tijd";
-import type { Activiteit } from "../dekkingskaart/types";
-import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel } from "../dekkingskaart/ui";
+import type { Activiteit, ActiviteitVelden, MethodeAntwoord, Nagelopen } from "../dekkingskaart/types";
+import { Code, herkomst, Keuze, Keuzelijst, Knop, LijstRegel, Veld } from "../dekkingskaart/ui";
 import { useLessen } from "./lessen";
 
 /* "Mijn groep" voor het PO: dezelfde gedachte als "Mijn vak", maar gedraaid. Een leerkracht
@@ -14,9 +14,38 @@ import { useLessen } from "./lessen";
 
 const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/* Wat het scherm nodig heeft. In de pilot komt het uit Supabase (useLessen), in de demo uit het
+   geheugen van de browser. Zo is er één PO-scherm, geen tweede versie voor de demo. `door` is de
+   naam die iemand in de demo intypt; ingelogd zet de database de naam zelf. */
+export type GroepData = {
+  laden: boolean;
+  fout: string | null;
+  activiteiten: Activiteit[];
+  antwoorden: Record<string, MethodeAntwoord>;
+  nagelopenJaarPer: Record<string, Record<number, Nagelopen>>;
+  voegToe: (kolom: string, v: ActiviteitVelden) => void;
+  bewerk: (id: string, v: ActiviteitVelden) => void;
+  beantwoord: (sleutel: string, waarde: MethodeAntwoord["waarde"], door: string) => void;
+  bevestigGroep: (leergebiedId: string, jaar: number, door: string) => void;
+};
+
 export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string; mijnNaam: string; mijnJaren: number[] }) {
-  const { school, leergebied, onderdelen, titelVan } = useSchool();
   const data = useLessen(schoolId, mijnNaam);
+  return <GroepScherm data={data} naam={mijnNaam} naamVast mijnJaren={mijnJaren} />;
+}
+
+export function GroepScherm({ data, naam, naamVast = false, mijnJaren = [] }: {
+  data: GroepData; naam: string; mijnJaren?: number[];
+  naamVast?: boolean; // ingelogd: de naam komt uit de login. In de demo vraagt het scherm erom
+}) {
+  const { school, leergebied, onderdelen, titelVan } = useSchool();
+  const [ik, setIk] = useState(naam);
+  const [naamNodig, setNaamNodig] = useState(false);
+  const metNaam = (doe: (door: string) => void) => () => {
+    if (naamVast) { doe(naam); return; }
+    if (!ik.trim()) { setNaamNodig(true); return; }
+    setNaamNodig(false); doe(ik.trim());
+  };
   const [groep, setGroep] = useState(mijnJaren.find((j) => school.jaren.includes(j)) ?? school.jaren[0]);
   const [formulier, setFormulier] = useState(false);
   const [bezig, setBezig] = useState<Activiteit | null>(null);
@@ -66,7 +95,7 @@ export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string;
             {rij.map((a) => (
               <LijstRegel key={a.id} a={a} details={details(a)} acties={a.bron === "methode"
                 ? (["ja", "nee"] as const).map((w) => (
-                  <Keuze key={w} aan={a.antwoord?.waarde === w} onClick={() => { wijzig(); data.beantwoord(a.id, w); }}>{w === "ja" ? "We doen dit" : "Doen we niet"}</Keuze>
+                  <Keuze key={w} aan={a.antwoord?.waarde === w} onClick={metNaam((door) => { wijzig(); data.beantwoord(a.id, w, door); })}>{w === "ja" ? "We doen dit" : "Doen we niet"}</Keuze>
                 ))
                 : <Knop soort="stil" onClick={() => { setBezig(a); setKolomId(a.kolom); setFormulier(true); }}>Bewerken</Knop>} />
             ))}
@@ -85,8 +114,8 @@ export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string;
                 opties={school.kolommen.map((k) => ({ waarde: k.id, tekst: k.naam }))} />
             )}
             begin={bezig ?? { jaar: groep }} bewerken={!!bezig}
-            naam={mijnNaam} naamVast kolomId={kolomId} toonCodes={false}
-            onOpslaan={(v) => { wijzig(); if (bezig) { data.bewerk(bezig.id, v); setBezig(null); } else data.voegToe(kolomId, v); setFormulier(false); }}
+            naam={naamVast ? naam : ik} naamVast={naamVast} kolomId={kolomId} toonCodes={false}
+            onOpslaan={(v) => { wijzig(); if (!naamVast) setIk(v.door); if (bezig) { data.bewerk(bezig.id, v); setBezig(null); } else data.voegToe(kolomId, v); setFormulier(false); }}
             onAnnuleer={() => { setBezig(null); setFormulier(false); }}
           />
         ) : (
@@ -94,8 +123,13 @@ export function MijnGroep({ schoolId, mijnNaam, mijnJaren }: { schoolId: string;
         )}
       </div>
 
+      {naamNodig && (
+        <div className="mt-5 max-w-[280px]">
+          <Veld label="Vul eerst je naam in" value={ik} onChange={setIk} placeholder="Je naam" />
+        </div>
+      )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Knop onClick={() => { data.bevestigGroep(leergebied.id, groep); setBevestigd(true); }}>Klaar, dit klopt</Knop>
+        <Knop onClick={metNaam((door) => { data.bevestigGroep(leergebied.id, groep, door); setBevestigd(true); })}>Klaar, dit klopt</Knop>
         <Knop soort="stil" onClick={() => setGaten(!gaten)}>{gaten ? "Verberg wat er nog niet staat" : `Wat staat er nog niet bij ${school.jaarLabel} ${groep}?`}</Knop>
       </div>
 

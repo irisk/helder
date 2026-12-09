@@ -40,7 +40,8 @@ export type SchoolConfig = {
   methodeDekking: Record<string, MethodeKoppeling[]>;
   docenten: Docent[];
   activiteiten: Activiteit[];
-  nagelopen?: Record<string, Nagelopen>; // per kolom: wie heeft dit nagekeken en wanneer
+  nagelopen?: Record<string, Nagelopen>; // VO: per kolom wie dit nagekeken heeft en wanneer
+  nagelopenJaar?: Record<number, Nagelopen>; // PO: per groep, want daar bevestigt een leerkracht
   suggesties?: Record<string, string>;
   opzetNotitie?: string;
 };

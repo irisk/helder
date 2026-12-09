@@ -35,6 +35,7 @@ export const voorbeeldbasisschool: SchoolConfig = {
     { id: "b3", inLeerlijn: true, status: "gegeven", titel: "Is deze foto echt? Kijken naar nepfoto's", kolom: "taal", jaar: 7, codes: ["22B", "22D"], bron: "docent", door: "Noor", docent: "Noor", op: dagenTerug(30), duur: "1 les" },
     { id: "b4", titel: "Mediaweek: wat doet een scherm met jou?", kolom: "proj", jaar: 6, codes: ["24B"], bron: "docent", door: "Fatima", docent: "Fatima", op: dagenTerug(160), duur: "1 week" },
   ],
-  nagelopen: { taal: { door: "Noor", op: dagenTerug(5) }, proj: { door: "Fatima", op: dagenTerug(160) } },
+  // PO bevestigt per groep (zoals in de pilot). Groep 6 is oud, zodat de gele stip te zien is.
+  nagelopenJaar: { 4: { door: "Daan", op: dagenTerug(5) }, 6: { door: "Fatima", op: dagenTerug(160) } },
   opzetNotitie: "Deze school, de methodes en wat ze dekken zijn verzonnen.",
 };
