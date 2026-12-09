@@ -48,6 +48,92 @@ const LAGEN: Laag[] = [
   },
 ];
 
+/* De lagen als één plaatje (Iris, 9 dec: de kaarten alleen lieten niet zien hoe de lagen samenhangen).
+   Overgenomen uit de ecosysteemkaart van 20 nov, in het design system van Helder: doelen komen van
+   boven, wat er gebeurt komt van onder, en Helder is de laag waar ze samenkomen. Gestippeld is open.
+   viewBox even breed als de tekstkolom, zodat 13px ook 13px blijft; smaller scrolt het opzij. */
+const BANDEN = [
+  { naam: "Regels van buitenaf", sub: "kerndoelen · inspectie · bestuur" },
+  { naam: "Overzicht van de school", sub: "welke doelen, waar, door wie", soort: "helder" },
+  { naam: "Planning", sub: "leerlijn · periode · week", soort: "open" },
+  { naam: "Lessen", sub: "methode · losse lessen · zelfgemaakt" },
+  { naam: "Uitvoering", sub: "inloggen · toetsen · leerlingen (nooit Helder)" },
+  { naam: "Mensen", sub: "leerkracht · vakdocent · coördinator · directie" },
+] as const;
+const Y = (i: number) => 12 + i * 84; // bovenkant van band i; elke band is 50 hoog
+
+function Pijl({ d, lead = false, open = false }: { d: string; lead?: boolean; open?: boolean }) {
+  return <path d={d} fill="none" strokeWidth={1.5} strokeDasharray={open ? "5 4" : undefined}
+    className={lead ? "stroke-action" : "stroke-ink-soft"} markerEnd={lead ? "url(#pijl-lead)" : "url(#pijl)"} />;
+}
+function Label({ x, y, regels, lead = false }: { x: number; y: number; regels: string[]; lead?: boolean }) {
+  return (
+    <text x={x} y={y} className={`text-klein ${lead ? "fill-action font-semibold" : "fill-ink-soft"}`}>
+      {regels.map((r, i) => <tspan key={r} x={x} dy={i ? 16 : 0}>{r}</tspan>)}
+    </text>
+  );
+}
+
+function LagenPlaat() {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-kaart border border-line bg-surface p-4">
+      <svg viewBox="0 0 712 496" className="block w-full min-w-[640px]" role="img"
+        aria-label="Zes lagen onder elkaar, van regels tot mensen. Helder is de laag van het overzicht van de school. De regels zeggen wat aan bod moet komen; het overzicht laat de school verantwoorden. Wat de methodes behandelen en het eigen overzicht van de school komen erin. Of het overzicht moet doorlopen naar planning, en wat er echt gegeven is, is nog open.">
+        <defs>
+          <marker id="pijl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="fill-ink-soft" /></marker>
+          <marker id="pijl-lead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="fill-action" /></marker>
+        </defs>
+
+        {BANDEN.map((b, i) => {
+          const soort = "soort" in b ? b.soort : undefined;
+          return (
+            <g key={b.naam}>
+              <rect x={100} y={Y(i)} width={340} height={50} rx={10}
+                className={soort === "helder" ? "fill-action-soft stroke-action" : "fill-surface " + (soort === "open" ? "stroke-action" : "stroke-line-strong")}
+                strokeWidth={soort === "helder" ? 2 : 1} strokeDasharray={soort === "open" ? "6 5" : undefined} />
+              <text x={118} y={Y(i) + 21} className="fill-ink text-basis font-bold">{b.naam}</text>
+              <text x={118} y={Y(i) + 40} className="fill-ink-soft text-klein">{b.sub}</text>
+              {soort === "helder" && (
+                <g>
+                  <rect x={352} y={Y(i) + 12} width={74} height={26} rx={13} className="fill-action" />
+                  <text x={389} y={Y(i) + 30} textAnchor="middle" className="fill-surface text-klein font-semibold">Helder</text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+
+        {/* tussen de banden: de doelen gaan omlaag, de verantwoording omhoog */}
+        <Pijl d={`M170,${Y(0) + 52} V${Y(1) - 2}`} />
+        <Label x={180} y={Y(0) + 72} regels={["wat aan bod moet komen"]} />
+        <Pijl d={`M400,${Y(1) - 2} V${Y(0) + 52}`} lead />
+        <Label x={410} y={Y(0) + 72} regels={["verantwoorden"]} lead />
+        <Pijl d={`M170,${Y(1) + 52} V${Y(2) - 2}`} open />
+        <Label x={180} y={Y(1) + 72} regels={["plannen vanuit de doelen? (open)"]} />
+        <Pijl d={`M170,${Y(2) + 52} V${Y(3) - 2}`} />
+        <Label x={180} y={Y(2) + 72} regels={["lessen kiezen"]} />
+        <Pijl d={`M170,${Y(3) + 52} V${Y(4) - 2}`} />
+        <Label x={180} y={Y(3) + 72} regels={["lesgeven"]} />
+
+        {/* wat er van onder in het overzicht komt */}
+        <Pijl d={`M440,${Y(3) + 25} H480 V${Y(1) + 35} H446`} lead />
+        <Label x={490} y={Y(2) - 6} regels={["wat de methodes", "behandelen, plus", "jullie eigen", "overzicht"]} lead />
+        <Pijl d={`M440,${Y(4) + 25} H600 V${Y(1) + 13} H446`} open />
+        <Label x={610} y={Y(3) - 10} regels={["wat is er", "echt", "gegeven?", "(open)"]} />
+
+        {/* gepland tegenover gedaan */}
+        <path d={`M100,${Y(1) + 2} H90 V${Y(2) + 48} H100`} fill="none" strokeWidth={1.5} className="stroke-field" />
+        <text x={82} y={Y(1) + 71} textAnchor="end" className="fill-ink-soft text-klein">gepland</text>
+        <path d={`M100,${Y(4) + 2} H90 V${Y(4) + 48} H100`} fill="none" strokeWidth={1.5} className="stroke-field" />
+        <text x={82} y={Y(4) + 30} textAnchor="end" className="fill-ink-soft text-klein">gedaan</text>
+        <line x1={60} y1={Y(2) + 56} x2={60} y2={Y(3) + 6} strokeWidth={1.5} strokeDasharray="3 4" className="stroke-field" />
+        <text x={60} y={Y(3) + 30} textAnchor="middle" className="fill-ink-soft text-klein">het gat</text>
+        <line x1={60} y1={Y(3) + 42} x2={60} y2={Y(4) - 4} strokeWidth={1.5} strokeDasharray="3 4" className="stroke-field" />
+      </svg>
+    </div>
+  );
+}
+
 function LaagKaart({ laag }: { laag: Laag }) {
   const rand = laag.soort === "helder" ? "border-2 border-action bg-action-soft" : laag.soort === "open" ? "border border-dashed border-action bg-surface" : "border border-line bg-surface";
   return (
@@ -81,8 +167,10 @@ export function Lagen() {
 
         <section className="mt-8">
           <h2 className="text-kop">Zes lagen</h2>
-          <p className="mt-1 text-ink-soft">Van boven naar beneden: van de regels die een school krijgt tot de mensen die lesgeven. De doelen komen van boven, wat er gebeurt komt van onder.</p>
-          <ol className="mt-4 space-y-2.5">
+          <p className="mt-1 text-ink-soft">Van boven naar beneden: van de regels die een school krijgt tot de mensen die lesgeven. De doelen komen van boven, wat er gebeurt komt van onder. Helder is waar ze samenkomen. Gestippeld is nog open.</p>
+          <LagenPlaat />
+          <h3 className="mt-8 font-bold">Per laag</h3>
+          <ol className="mt-3 space-y-2.5">
             {LAGEN.map((l) => <LaagKaart key={l.naam} laag={l} />)}
           </ol>
         </section>
